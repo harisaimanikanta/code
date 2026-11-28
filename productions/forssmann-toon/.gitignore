@@ -3,3 +3,6 @@ frames/
 logs/
 *.mp4
 voice.mp3
+segs/
+bed.wav
+subs.ass
