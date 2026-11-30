@@ -270,7 +270,7 @@ def set_or():
     cab = area(C, (2.3, 0.6, 2.3), (3.1, 0.6, 1.2), 0.8, '#fff6e6', 0, 'cab_top')
     shot_lights([(tray_spot, {'1A': 30}), (area(C, (-0.2, -2.2, 2.2), (-0.98, -0.3, 1.3), 1.6, '#fff0dc', 0, 'k1a'), {'1A': 260}), (rim, {'4B': 120, '4C': 180, '4D': 140, '5A': 90, '5D': 80, '7A': 150}),
                  (cab, {'4B': 70, '4C': 90, '4D': 60}), (side, {'5D': 140, '5E': 260, '7A': 160})])
-    exposure({'5B': -2.0, '4B': -0.4, '1A': 0.6})
+    exposure({'5B': -2.0, '5C': -1.6, '4B': -0.4, '1A': 0.6})
     for l, d in ((lamp, {'1A': 0, '5B': 45, '5C': 60, '5D': 160, '5E': 60, '7A': 90}),):
         l.data.energy = 380
         for sid, e in d.items(): a, b = T(sid); light_cut(l, a, b, e, 380)
@@ -288,7 +288,7 @@ def set_or():
     amp = lathe(C, [(0.0, 0.0), (0.009, 0.0), (0.009, 0.04), (0.004, 0.05), (0.004, 0.058), (0.006, 0.064), (0.0, 0.068)], ck.m_glass('#f0f6ff', 0.02), tuple(TR + Vector((-0.2, 0.2, 0.885))), name='ampoule')
     syp = TR + Vector((-0.27, 0.15, 0.9))
     Shot(sc, C, '5Cold', 99.9, [(26.56, tuple(syp + Vector((0.3, -0.22, 0.1))), tuple(syp + Vector((0.02, 0.0, 0.0)))), (28.0, tuple(syp + Vector((0.22, -0.18, 0.08))), tuple(syp + Vector((0.09, 0.0, 0.0))))], lens=85, fstop=2.8)
-    Shot(sc, C, '5C', 26.56, [(26.56, tuple(arm_r + Vector((0.45, -0.5, 0.42))), tuple(arm_r + Vector((0.08, -0.03, 0.03)))), (28.0, tuple(arm_r + Vector((0.38, -0.42, 0.36))), tuple(arm_r + Vector((0.06, -0.03, 0.03))))], lens=40, fstop=6.3)
+    Shot(sc, C, '5C', 26.56, [(26.56, tuple(arm_r + Vector((0.75, -0.85, 0.6))), tuple(arm_r + Vector((0.0, 0.0, 0.0)))), (28.0, tuple(arm_r + Vector((0.65, -0.75, 0.55))), tuple(arm_r))], lens=35, fstop=6.3)
     sc.frame_set(F(28.5)); bpy.context.view_layer.update(); nf = nu.head_world()
     fwd = Vector((-0.65, -0.35, 1.28)); dd = (nf - fwd); dd.z = 0; dd.normalize(); sd = dd.cross(Vector((0, 0, 1))) * float(os.environ.get('SD5', '1')); c0 = nf + dd * 0.32 + sd * 0.42 + Vector((0, 0, 0.14))
     d_n = (nf - c0).length; d_f = (fwd - c0).length
