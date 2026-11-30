@@ -9,9 +9,7 @@ SB = json.load(open(os.path.join(HERE, 'storyboard.json'))); FPS = SB['fps']; D 
 WORDS = json.load(open(os.path.join(HERE, 'align', 'words.json'))); LINES = json.load(open(os.path.join(HERE, 'align', 'lines.json')))
 def F(t): return int(round(t * FPS))
 def run(cmd): subprocess.run(cmd, check=True)
-GRADE = {  # per-shot ffmpeg filters (applied at 540x960)
-    '11A': "colorchannelmixer=.393:.769:.189:0:.349:.686:.168:0:.272:.534:.131,eq=contrast=0.95:brightness=0.02,vignette=PI/4",
-}
+GRADE = {}   # v7: no sepia/vignette grades - the look stays clean and consistent (user feedback L071)
 FLASH_OUT = {'11A': ('#fff1d6', 0.45)}          # light transition: the door glow fills the frame
 FLASH_IN = {'11B': ('#fff1d6', 0.30), '8A': ('#ffffff', 0.12)}
 FADE_IN = {'1A': ('black', 0.25)}; FADE_OUT = {'13D': ('black', 0.35)}
@@ -106,9 +104,13 @@ if __name__ == '__main__':
     joined = os.path.join(HERE, 'joined.mp4'); run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', lst, '-c', 'copy', joined])
     captions(); bed = os.path.join(HERE, 'bed.wav'); soundbed(bed)
     out = os.path.join(HERE, 'final.mp4')
-    vf = "scale=1080:1920:flags=lanczos,unsharp=5:5:0.45:5:5:0.0,noise=c0s=3:c0f=t,ass=" + os.path.join(HERE, "subs.ass") + ",format=yuv420p"
+    # v7: NO added film grain (it read as noise/grain to the viewer); explainer graphics layer composited before captions
+    sys.path.insert(0, os.path.join(os.environ.get('V2V_SCRIPTS', os.path.join(HERE, '..', '..', '.claude', 'skills', 'voiceover-to-video', 'scripts'))))
+    import gfx, gfx_spec
+    glist = gfx.render(gfx_spec.EVENTS, os.path.join(HERE, 'anchors'), os.path.join(HERE, 'gfx'), FPS, D)
+    vf = "scale=1080:1920:flags=lanczos,unsharp=5:5:0.3:5:5:0.0[base];[3:v]format=rgba,fps=" + str(FPS) + "[g];[base][g]overlay=0:0:shortest=1,ass=" + os.path.join(HERE, "subs.ass") + ",format=yuv420p"
     af = "[1:a]aformat=sample_rates=48000:channel_layouts=stereo,asplit=2[vo][sc];[2:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=-17dB[bd];" \
          "[bd][sc]sidechaincompress=threshold=0.04:ratio=3:attack=30:release=500[bdd];[vo][bdd]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]"
-    run(['ffmpeg', '-v', 'error', '-y', '-i', joined, '-i', os.path.join(HERE, 'voice.mp3'), '-i', bed, '-filter_complex', af + ';[0:v]' + vf + '[v]', '-map', '[v]', '-map', '[a]',
+    run(['ffmpeg', '-v', 'error', '-y', '-i', joined, '-i', os.path.join(HERE, 'voice.mp3'), '-i', bed, '-f', 'concat', '-safe', '0', '-i', glist, '-filter_complex', af + ';[0:v]' + vf + '[v]', '-map', '[v]', '-map', '[a]',
          '-c:v', 'libx264', '-crf', '21', '-preset', 'medium', '-maxrate', '14M', '-bufsize', '28M', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out])
     print('final:', out)

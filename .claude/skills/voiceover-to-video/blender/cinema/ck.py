@@ -15,9 +15,38 @@ def hexc(h):
 V = Vector
 
 # ================================================================ render + colour
+# Render engine. 'CYCLES' (default): on a CPU-only box it is far faster than EEVEE (EEVEE runs on software GL here:
+# ~90 s/frame vs ~15 s). 'EEVEE' (env RENDER_ENGINE=EEVEE) is grain-free by construction; use it when a GPU exists.
+# HAZE (env HAZE=1) re-enables volumetric haze. Default OFF since v7: volumes were the main source of grain and of the
+# "glow/fog" that hid the subject (user feedback, lesson L071).
+import os as _os
+ENGINE = _os.environ.get('RENDER_ENGINE', 'CYCLES').upper()
+HAZE = _os.environ.get('HAZE', '0') == '1'
+def _setup_eevee(sc, res, look, exposure, mblur, samples=None):
+    """Clean, grain-free EEVEE: TAA samples, ray-traced reflections/AO, soft shadows, no volumes."""
+    sc.render.engine = 'BLENDER_EEVEE'; e = sc.eevee
+    e.taa_render_samples = samples or int(_os.environ.get('EEVEE_SAMPLES', '32'))
+    e.use_raytracing = True; e.ray_tracing_method = 'SCREEN'
+    try:
+        e.ray_tracing_options.resolution_scale = '1'; e.ray_tracing_options.use_denoise = True
+    except Exception: pass
+    e.use_fast_gi = True; e.fast_gi_method = 'GLOBAL_ILLUMINATION'; e.fast_gi_resolution = '2'; e.fast_gi_distance = 2.0; e.fast_gi_ray_count = 2; e.fast_gi_step_count = 8
+    e.use_shadows = True; e.shadow_ray_count = 3; e.shadow_step_count = 8; e.shadow_resolution_scale = 1.0
+    e.clamp_surface_indirect = 6.0
+    sc.render.resolution_x, sc.render.resolution_y = res; sc.render.resolution_percentage = 100; sc.render.fps = FPS
+    sc.render.use_motion_blur = mblur; sc.render.motion_blur_shutter = 0.35
+    sc.render.film_transparent = False; sc.render.filter_size = 1.2
+    sc.view_settings.view_transform = 'AgX'
+    try: sc.view_settings.look = look
+    except Exception: sc.view_settings.look = 'None'
+    sc.view_settings.exposure = exposure; sc.view_settings.gamma = 1.0
+    sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_depth = '8'
+    return sc
+
 def setup_render(sc, res=(720, 1280), samples=48, look='AgX - Medium High Contrast', exposure=0.0, mblur=True, noise=0.02, bounces=(4, 2, 2, 6, 1)):
     """Cycles, CPU-friendly but filmic: adaptive sampling + OpenImageDenoise, AgX, controlled bounces, indirect clamp
     (kills fireflies without flattening), motion blur, persistent data for animation."""
+    if ENGINE == 'EEVEE': return _setup_eevee(sc, res, look, exposure, mblur)
     sc.render.engine = 'CYCLES'; c = sc.cycles
     c.device = 'CPU'; c.samples = samples; c.use_adaptive_sampling = True; c.adaptive_threshold = noise; c.adaptive_min_samples = 8
     c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'
@@ -43,7 +72,7 @@ def world(sc, color='#05060a', strength=1.0, haze=0.0, haze_color='#ffffff', ani
     """Dark motivated world. haze>0 adds a uniform volume (use local_haze() for cheaper, bounded haze)."""
     w = sc.world or bpy.data.worlds.new(sc.name + '_world'); sc.world = w; w.use_nodes = True; nt = w.node_tree
     bg = nt.nodes.get('Background') or nt.nodes.new('ShaderNodeBackground'); bg.inputs['Color'].default_value = (*hexc(color), 1); bg.inputs['Strength'].default_value = strength
-    if haze:
+    if haze and HAZE and ENGINE != 'EEVEE':
         vol = nt.nodes.new('ShaderNodeVolumePrincipled'); vol.inputs['Density'].default_value = haze; vol.inputs['Anisotropy'].default_value = anisotropy
         vol.inputs['Color'].default_value = (*hexc(haze_color), 1); out = nt.nodes['World Output']; nt.links.new(vol.outputs[0], out.inputs['Volume'])
     return w
@@ -459,7 +488,10 @@ def window_light(coll, center, normal, w, h, color='#cfe0ff', power=600, name='w
     return a, s
 def haze(coll, loc, size, density=0.02, color='#ffffff', anisotropy=0.5, name='haze'):
     """Bounded volumetric haze (a box with Principled Volume, no surface): light shafts, beams, atmospheric depth.
-    Keep density 0.005-0.05; it costs render time, so only where it tells the story."""
+    Keep density 0.005-0.05; it costs render time, so only where it tells the story.
+    Disabled unless HAZE=1: volumes read as glow/fog that hides the subject and add grain (user feedback, L071)."""
+    if ENGINE == 'EEVEE' or not HAZE:
+        o = bpy.data.objects.new(name + '_off', None); coll.objects.link(o); o.location = loc; return o
     o = box(coll, loc, size, None, bev=0, name=name); o.display_type = 'WIRE'
     m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; nt.nodes.remove(nt.nodes['Principled BSDF'])
     v = nt.nodes.new('ShaderNodeVolumePrincipled'); v.inputs['Density'].default_value = density; v.inputs['Anisotropy'].default_value = anisotropy; v.inputs['Color'].default_value = (*hexc(color), 1)

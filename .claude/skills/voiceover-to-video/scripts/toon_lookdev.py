@@ -54,5 +54,7 @@ def shoot(name, target, dist, lens, fstop, h=0.0):
 for p in people:
     hw = p.head_world(); nm = p.name
     shoot(nm + '_closeup', hw + Vector((0, 0, -0.03)), 1.1, 85, 4.0)
+for p in people:   # hand check: fingers, wrist joins the cuff, no gaps
+    hb = p.bone_world('hand.L', 0.5); shoot(p.name + '_hand', hb, 0.55, 85, 5.6)
 shoot('group_medium', Vector((0, 0, 1.25)), 2.6, 50, 4.0, 0.1)
 shoot('group_full', Vector((0, 0, 0.95)), 4.6, 40, 5.6, 0.2)

@@ -5,9 +5,11 @@
 # Rig: root, hips, spine, chest, neck, head, shoulder/upper_arm/forearm/hand + 2-bone fingers, thigh/shin/foot/toe.
 # Facing -Y. Units metres. Proportions: ~7.5 heads; height scales everything.
 import bpy, bmesh, math
+import numpy as np
 from mathutils import Vector, Euler, Matrix
 from mathutils.bvhtree import BVHTree
 import ck
+import sdfbody
 from ck import F, hexc, key, _fcurves
 
 # ---------------------------------------------------------------- rest skeleton (male, 1.78 m)
@@ -68,7 +70,13 @@ class Human:
         for n, h, t, par in BONES:
             b = eb.new(n); b.head = s._p(h); b.tail = s._p(t) if isinstance(t, str) else s._p(h) + Vector(t)
             if par: b.parent = eb[par]; b.use_connect = False
-        for sd in ('L', 'R'):   # fingers: 2 bones each from the knuckle line
+        if s.toon:   # stylized 4-finger hand (thumb + 3): bones follow the sculpted SDF hand exactly
+            for sd in ('L', 'R'):
+                for f, base, dr, l1, l2, r in sdfbody.finger_specs(J['wrist.' + sd], J['knuck.' + sd], sd):
+                    b0 = Vector(tuple(base)) * s.k; dv = Vector(tuple(dr))
+                    b1 = eb.new(f'{f}1.{sd}'); b1.head = b0; b1.tail = b0 + dv * l1 * s.k; b1.parent = eb['hand.' + sd]
+                    b2 = eb.new(f'{f}2.{sd}'); b2.head = b1.tail; b2.tail = b1.tail + dv * l2 * s.k; b2.parent = b1
+        for sd in (() if s.toon else ('L', 'R')):   # fingers: 2 bones each from the knuckle line
             sx = 1 if sd == 'L' else -1; wr = s._p('wrist.' + sd); kn = s._p('knuck.' + sd)
             for f, (spread, dy, dz, ln) in FINGERS.items():
                 base = kn + Vector((0, dy * s.k, dz * s.k)) if f != 'thumb' else wr.lerp(kn, 0.35) + Vector((-sx * 0.012, -0.022, -0.005)) * s.k
@@ -128,6 +136,7 @@ class Human:
                ((el, wr, 0.5), (0.048, 0.044), 'forearm.' + sd), ((el, wr, 0.97), cuff, 'forearm.' + sd)]
         return pts
     def _grow_body(s, outfit, ghost_mat):
+        if s.toon and outfit != 'ghost': return s._grow_body_sdf(outfit)
         M = s.M; c = []
         # hands (always skin) : wrist -> palm -> 5 fingers (2-bone)
         for sd in ('L', 'R'):
@@ -135,6 +144,7 @@ class Human:
             palm = wr.lerp(kn, 0.5); FR = STYLE['finger']; HR = STYLE['hand']
             hch = [[(tuple(wr + d * 0.015), (0.03 * HR, 0.022 * HR), 'hand.' + sd), (tuple(palm), (0.038 * HR, 0.018 * HR), 'hand.' + sd), (tuple(kn - d * 0.01), (0.036 * HR, 0.015 * HR), 'hand.' + sd)]]
             for f, (spread, dy, dz, ln) in FINGERS.items():
+                if s.toon and f == 'pinky': continue
                 if f == 'thumb':
                     b0 = wr.lerp(kn, 0.3) + Vector((-sx * 0.01, -0.016, -0.004)); dd = Vector((-sx * 0.25, -0.65, -0.72)).normalized()
                     hch.append([(tuple(palm), (0.03 * HR, 0.015 * HR), 'hand.' + sd), (tuple(b0), (0.014 * FR, 0.012 * FR), 'thumb1.' + sd),
@@ -191,6 +201,59 @@ class Human:
         s._garment('shoes', shoes, M['shoe'] if outfit != 'scrubs' else ck.m_fabric('#e8ecef', 0.6), 2)
         s._dress(outfit)
 
+    # ------------------------------------------------ sculpted SDF body (toon, v7)
+    def _attach(s, o):
+        am = o.modifiers.new('arm', 'ARMATURE'); am.object = s.arm; o.parent = s.arm; return o
+    def _grow_body_sdf(s, outfit):
+        """Soft sculpted cartoon body: torso garment, separate sleeves/legs (so they slide past the torso), shoes, neck and
+        chunky 4-finger hands that start INSIDE the cuff (never a gap at the wrist)."""
+        B = sdfbody; M = s.M; C = s.coll; k = s.k; bd = s.build; fem = 0.9 if s.female else 1.0
+        V = lambda j: np.array(J[j], float)
+        top_m = {'doctor': M['coat'], 'suit': M['suit'], 'tails': M['suit'], 'nurse': ck.m_fabric('#f3f1ea', 0.8, 380.0), 'scrubs': ck.m_fabric('#4b6f9a', 0.85, 300.0)}[outfit]
+        hem_z = {'doctor': 0.55, 'suit': 0.86, 'tails': 0.86, 'nurse': 0.36, 'scrubs': 0.66}[outfit]
+        long_ = outfit in ('doctor', 'nurse')
+        # torso garment: rib cage, shoulder yoke, waist, hips (+ skirt/coat tails), front at y ~ -0.118 so lapels/buttons sit on it
+        T = [B.Ell((0, 0.006, 1.345), (0.158 * fem * bd, 0.112 * bd, 0.135), 'chest'),
+             B.Ell((0, 0.012, 1.437), (0.178 * fem * bd, 0.096 * bd, 0.062), 'chest'),
+             B.Ell((0, 0.004, 1.17), (0.143 * (0.9 if s.female else 1) * bd, 0.105 * bd, 0.15), {'spine': 0.8, 'chest': 0.2}),
+             B.Ell((0, 0.0, 0.975), (0.172 * (1.1 if s.female else 1) * bd, 0.115 * bd, 0.11), 'hips')]
+        if s.female and outfit == 'nurse': T.append(B.Ell((0, -0.03, 1.33), (0.12, 0.09, 0.075), 'chest'))
+        if long_: T.append(B.Cone((0, 0.0, 0.98), (0, 0.012, hem_z), 0.172 * bd * (1.08 if s.female else 1), (0.192 if outfit == 'doctor' else 0.235) * bd, 'hips', 0.03))
+        else: T.append(B.Cone((0, 0.0, 0.99), (0, 0.0, hem_z), 0.172 * bd, 0.172 * bd, 'hips', 0.03))
+        s.top = s._attach(B.build(s.name + '_top', T, k=0.04, h=0.0045, coll=C, mat=top_m, scale=k, smooth=2))
+        # sleeves (own meshes): shoulder cap, upper arm, elbow, forearm, ending in a cuff around the wrist
+        for sd in ('L', 'R'):
+            sx = 1 if sd == 'L' else -1; sh, el, wr = V('shoulder.' + sd), V('elbow.' + sd), V('wrist.' + sd)
+            sr = 0.052 if outfit != 'nurse' else 0.047
+            S = [B.Ell(sh + np.array((-sx * 0.03, 0.006, -0.022)), (0.05, 0.05, 0.048), {'upper_arm.' + sd: 0.55, 'chest': 0.45}),
+                 B.Cap(sh, el, sr * bd, sr * 0.86 * bd, 'upper_arm.' + sd),
+                 B.Cap(el, wr + (el - wr) * 0.06, sr * 0.84 * bd, sr * 0.8 * bd, 'forearm.' + sd)]
+            o = s._attach(B.build(s.name + '_sleeve' + sd, S, k=0.025, h=0.004, coll=C, mat=top_m, scale=k))
+            cuffp = wr + (el - wr) * 0.07; dirv = Vector(tuple(_n3(wr - el)))
+            cuff = ck.torus(C, tuple(cuffp * k), sr * 0.8 * bd * k, 0.0075 * k, top_m, name=s.name + '_cuff' + sd)
+            cuff.rotation_euler = dirv.to_track_quat('Z', 'Y').to_euler(); s._bonepart(cuff, 'forearm.' + sd)
+        # legs (one mesh each, so they never fuse while walking)
+        leg_m = M['trousers'] if outfit != 'nurse' else ck.m_fabric('#c9b8a8', 0.6, 900.0, 0.2)
+        if outfit == 'scrubs': leg_m = top_m
+        rr = 0.78 if outfit == 'nurse' else 1.0
+        for sd in ('L', 'R'):
+            sx = 1 if sd == 'L' else -1; hp, kn, an = V('hip.' + sd), V('knee.' + sd), V('ankle.' + sd)
+            L_ = [B.Cap(np.array((sx * 0.06, 0.0, 0.99)), hp, 0.078 * rr * bd, 0.08 * rr * bd, {'hips': 0.6, 'thigh.' + sd: 0.4}),
+                  B.Cap(hp, kn, 0.084 * rr * bd, 0.062 * rr * bd, 'thigh.' + sd),
+                  B.Cap(kn, an + np.array((0, 0, 0.035)), 0.061 * rr * bd, 0.05 * rr * bd, 'shin.' + sd)]
+            s._attach(B.build(s.name + '_leg' + sd, L_, k=0.02, h=0.004, coll=C, mat=leg_m, scale=k))
+            a, b = V('ankle.' + sd), V('ball.' + sd)
+            Sh = [B.Ell((a[0], a[1] + 0.005, 0.048), (0.047, 0.062, 0.048), 'foot.' + sd),
+                  B.Ell((b[0], b[1] - 0.012, 0.036), (0.05, 0.075, 0.036), {'toe.' + sd: 0.6, 'foot.' + sd: 0.4})]
+            s._attach(B.build(s.name + '_shoe' + sd, Sh, k=0.03, h=0.003, coll=C, mat=M['shoe'] if outfit != 'scrubs' else ck.m_fabric('#e8ecef', 0.6), scale=k))
+        nk = STYLE['neck']
+        s._attach(B.build(s.name + '_neck', [B.Cap((0, 0.012, 1.40), V('head') + np.array((0, 0, 0.02)), 0.046 * nk, 0.043 * nk, {'neck': 1.0}),
+                                              B.Cap(V('head'), V('head') + np.array((0, 0, 0.03)), 0.042 * nk, 0.042 * nk, 'head')], k=0.02, h=0.003, coll=C, mat=M['skin'], scale=k))
+        s.hands = []
+        for sd in ('L', 'R'):
+            s.hands.append(s._attach(B.build(s.name + '_hand' + sd, B.hand_prims(J['wrist.' + sd], J['knuck.' + sd], sd), k=0.009, h=0.0015, coll=C, mat=M['skin'], scale=k, sigma=0.006)))
+        s._dress(outfit)
+
     def _bonepart(s, o, bone):
         """Rigidly attach a mesh to a bone (keeps world transform)."""
         vl = bpy.context.view_layer; vl.update(); mw = o.matrix_world.copy(); o.parent = s.arm; o.parent_type = 'BONE'; o.parent_bone = bone; vl.update(); o.matrix_world = mw; return o
@@ -218,7 +281,7 @@ class Human:
             if outfit == 'doctor':
                 pk = ck.box(C, (0.09 * k, -0.13 * k, 0.84 * k), (0.12 * k, 0.012, 0.13 * k), M['coat'], 0.004, name=s.name + '_pocket'); s._bonepart(pk, 'hips')
                 pen = ck.cyl(C, (-0.075 * k, -0.125 * k, 1.36 * k), 0.005, 0.12, ck.m_enamel('#101010', 0.2), name=s.name + '_pen'); s._bonepart(pen, 'chest')
-        if outfit == 'nurse':
+        if outfit == 'nurse' and not s.toon:
             ap = ck.mesh_obj(C, s.name + '_apron', [(-0.13 * k, -0.125 * k, 1.05 * k), (0.13 * k, -0.125 * k, 1.05 * k), (0.18 * k, -0.17 * k, 0.42 * k), (-0.18 * k, -0.17 * k, 0.42 * k)], [(0, 1, 2, 3)], ck.m_fabric('#fbfaf6', 0.85, 300.0))
             ck.solidify(ap, 0.004); ck.subsurf(ap, 1); s._bonepart(ap, 'hips')
             bib = ck.mesh_obj(C, s.name + '_bib', [(-0.09 * k, -0.123 * k, 1.36 * k), (0.09 * k, -0.123 * k, 1.36 * k), (0.11 * k, -0.123 * k, 1.06 * k), (-0.11 * k, -0.123 * k, 1.06 * k)], [(0, 1, 2, 3)], ck.m_fabric('#fbfaf6', 0.85, 300.0))
@@ -377,8 +440,12 @@ class Human:
         W = {v: feather(v) for v in bm.verts}
         bmesh.ops.delete(bm, geom=[v for v in bm.verts if W[v] <= 0], context='VERTS')
         edge_vs = [v for v in bm.verts if v.is_boundary]   # round off the grid stair-steps of the hairline
-        for _ in range(12): bmesh.ops.smooth_vert(bm, verts=edge_vs, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+        ring2 = list({n for v in edge_vs for e in v.link_edges for n in (e.other_vert(v),)} | set(edge_vs))
+        for _ in range(30 if s.toon else 12):
+            bmesh.ops.smooth_vert(bm, verts=edge_vs, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+            bmesh.ops.smooth_vert(bm, verts=ring2, factor=0.25, use_axis_x=True, use_axis_y=True, use_axis_z=True)
         bm.normal_update()
+        DISP = {}
         for v in bm.verts:
             x, y, z = v.co; th = 0.006; fw = W.get(v, 1.0)
             if style == 'side_part':
@@ -390,7 +457,12 @@ class Human:
             elif style in ('bald', 'bald_crown'): th = 0.004
             elif style == 'bun':
                 th = 0.005 + 0.004 * max(0, min(1, (z - 0.12) / 0.06))
-            v.co = v.co + v.normal * th * fw
+            DISP[v] = th * fw
+        if s.toon:   # smooth the thickness field over the scalp: the stepped feather weights printed terraces into the hair (v7)
+            for _ in range(25):
+                DISP = {v: 0.5 * d + 0.5 * sum(DISP[e.other_vert(v)] for e in v.link_edges) / max(1, len(v.link_edges)) for v, d in DISP.items()}
+        for v, d in DISP.items():
+            v.co = v.co + v.normal * d
         bm.to_mesh(o.data); bm.free(); ck.solidify(o, 0.003, -1); ck.subsurf(o, 1, 2)
         o.data.materials.clear(); o.data.materials.append(toon_hair(s.hair_hex) if STYLE['name'] == 'toon' else s.M['hair'])
         s._bonepart(o, 'head'); s.hairmesh = o
@@ -456,7 +528,7 @@ class Human:
     FPOSE = {'relaxed': (0.25, 0.35, 0.2), 'grip': (0.95, 1.1, 0.5), 'fist': (1.4, 1.5, 0.7), 'point': (0.05, 0.05, 0.3), 'open': (0.05, 0.08, 0.0), 'pinch': (0.55, 0.7, 0.6)}
     def fingers(s, frame, side, preset='relaxed', point_index=False):
         a, b, th = s.FPOSE[preset]
-        for f in FINGERS:
+        for f in (('thumb', 'index', 'middle', 'ring') if s.toon else FINGERS):
             if f == 'thumb': r1, r2 = th * 0.6, th * 0.8
             else:
                 r1, r2 = a, b
@@ -537,6 +609,7 @@ class Human:
     def bone_world(s, b, frac=0.0):
         bpy.context.view_layer.update(); pb = s.arm.pose.bones[b]; return s.arm.matrix_world @ pb.head.lerp(pb.tail, frac)
 
+def _n3(v): v = np.asarray(v, float); return v / (np.linalg.norm(v) + 1e-12)
 def _lighten(h, a):
     c = ck.hexc(h); c = [min(1.0, x * (1 + a)) for x in c]
     return '#%02x%02x%02x' % tuple(int(round(255 * (x ** (1 / 2.2)))) for x in c)

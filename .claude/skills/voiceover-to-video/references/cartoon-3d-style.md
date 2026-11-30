@@ -1,4 +1,4 @@
-# Stylized Cartoon 3D — the mandatory visual style (v6)
+# Stylized Cartoon 3D — the mandatory visual style (v7)
 
 **This is the skill's identity. Every video, in every mode, is a professionally art-directed stylized cartoon 3D film**:
 stylized cartoon characters + sophisticated 3D modelling + physically convincing lighting and shadows + premium cinematic rendering.
@@ -8,10 +8,22 @@ It replaces the v5 "realistic-proportion humans" of cinematic mode. The *film-ma
 motivated light, operated camera, designed transitions). What changes is the *design of the world*. The user stated this as a
 fundamental requirement (lesson L069). It outranks any example, habit or older lesson.
 
+## v7 corrections (user feedback, lesson L071)
+
+- **No grain:** no volumetric haze (`ck.HAZE` off), at least 20 spp with OIDN (albedo + normal), no `noise=` film grain or sepia grades in post.
+- **No fog glow:** haze and bloom hid the subject. Use light (daylight windows, practicals, a camera-mounted soft fill) for depth instead.
+- **Readable shots:** deep focus (`MIN_FSTOP` 6.3); medium shots that show who does what; never a blurred back of a head filling half the
+  frame or a macro whose subject is not identifiable.
+- **Bodies and hands:** `sdfbody.py` smooth-union sculpts (torso garment, separate sleeves and legs, shoes, neck). Hands have a thumb and
+  three chunky fingers with soft webbing, and the wrist starts 5 cm inside the cuff so a hand can never look detached.
+- **Explain:** every line is labelled on screen with `scripts/gfx.py` (see SKILL.md, "Explainer clarity").
+- **EEVEE vs Cycles:** on a CPU-only container EEVEE runs on software GL (~90 s/frame), so Cycles is the default there.
+
 ## Never
 
 - Photorealistic humans, realistic skin (pores, wrinkles, veins) or live-action-looking characters.
 - Minecraft, voxel or blocky characters or worlds. Low-poly primitives. Capsule "figurine" bodies with ball heads.
+- Grain, volumetric fog/glow over subjects, film-grain or sepia post filters, f/2 focus that blurs the subject.
 - Flat 2D cartoon characters, cel/toon shading with ink outlines, or flat unlit colour.
 - A cheap plastic-toy look: uniform gloss, one colour per part, no SSS, no roughness variation.
 - Oversized body parts beyond the style sheet (giant hands, bobble heads), broken facial geometry, stair-stepped hairlines.
@@ -65,8 +77,8 @@ Keep a character's proportions identical in every shot (same constructor argumen
   enamel, chrome, glass, fabric and plaster, roughness variation, and subtle reflections only on enamel, chrome, glass and polished floors.
 - Shapes are clean and slightly simplified, with rounded bevels, and match the softness of the characters. Do not use photo
   textures on walls. Use procedural plaster, tiles and planks with grime.
-- Depth: dressed foreground, a lit midground subject and a dressed background in every frame (L014). Add soft `haze()` volumes
-  (density 0.005 to 0.02) behind the subject for atmospheric separation, and light shafts only from motivated windows or lamps.
+- Depth: dressed foreground, a lit midground subject and a dressed background in every frame (L014). Separate subject from
+  background with light (rim, daylight windows, practicals), not volumes: `haze()` is off by default since v7 (L071).
 
 ## 5. Stylized cinematic lighting
 
@@ -75,7 +87,7 @@ Recipe per character shot (see `scripts/toon_lookdev.py` for the reference rig):
 - **Fill:** cool, about 1:8 of the key, with no shadow.
 - **Rim:** warm white, behind and opposite the key, to separate the subject from the background.
 - **Bounce:** a dim warm area light under the subject, facing up, to lift the chin and eye sockets.
-- Practicals in every set (lamps, windows, light boxes), and haze where the light is motivated.
+- Practicals in every set (lamps, windows, light boxes); daylight outside windows; a camera-mounted soft fill per shot. No haze.
 - Do not use excessive bloom, glow, emissive boosts or blown highlights (L002, L041). Keep exposure so that faces sit at
   55 to 75 % luminance.
 

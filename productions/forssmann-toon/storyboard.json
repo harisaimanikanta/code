@@ -211,7 +211,7 @@
     "mood": "historic, solemn",
     "notes": "low morning sun through windows, volumetric shafts, cool ambient, warm practical lamp"
    },
-   "title": "1929 · Germany",
+   "title": "1929 \u00b7 Germany",
    "transition_out": "camera continues its direction into the next shot (motion-matched cut)",
    "connects": "Place -> what doctors believed here"
   },
@@ -262,7 +262,7 @@
     "mood": "formal, uneasy",
     "notes": "doorway backlight for Forssmann's silhouette, warm desk lamp on the chief's hands"
    },
-   "title": "Werner Forssmann · 25",
+   "title": "Werner Forssmann \u00b7 25",
    "transition_out": "cut on his step (motion)",
    "connects": "Who he is -> what he asks"
   },
@@ -520,13 +520,13 @@
   {
    "id": "5E",
    "seq": "S5",
-   "set": "anatomy",
+   "set": "or",
    "t0": 30.57,
    "t1": 32.0,
    "vo": "cut open his own.",
    "purpose": "He cuts into his own inner elbow (tasteful)",
    "visible": "Close-up of his bare inner elbow (opaque skin, same arm and framing as 6A); a scalpel lowers toward the skin; cut away at contact",
-   "action": "Scalpel descends",
+   "action": "He makes a small cut at his own inner elbow (clean, no gore)",
    "environment": "Towel, tray",
    "camera": {
     "type": "push_in",
@@ -650,8 +650,8 @@
    "t0": 43.6,
    "t1": 47.6,
    "vo": "So, with it still inside him, he walked to the X-ray room.",
-   "purpose": "The walk: tube inside him, he walks to the room marked RÖNTGEN",
-   "visible": "Leading dolly in front of him: Forssmann walks toward camera holding his left arm, the tube taped along it; camera turns as he passes to reveal the door sign 'RÖNTGEN' at the corridor's end",
+   "purpose": "The walk: tube inside him, he walks to the room marked R\u00d6NTGEN",
+   "visible": "Leading dolly in front of him: Forssmann walks toward camera holding his left arm, the tube taped along it; camera turns as he passes to reveal the door sign 'R\u00d6NTGEN' at the corridor's end",
    "action": "Walk; door sign revealed on 'X-ray room' (46.66)",
    "environment": "Same corridor as 4A (continuity), now darker",
    "camera": {
@@ -663,7 +663,7 @@
    "lighting": {
     "setup": "corridor_pools",
     "mood": "building tension",
-    "notes": "evening: fewer pools, the RÖNTGEN door glows from within"
+    "notes": "evening: fewer pools, the R\u00d6NTGEN door glows from within"
    },
    "transition_out": "light-based: the door's glow fills frame -> X-ray room",
    "connects": "Walk -> picture"
@@ -891,7 +891,7 @@
     "mood": "nostalgia",
     "notes": "warm, soft, the door blooms"
    },
-   "title": "1929 → 1956",
+   "title": "1929 \u2192 1956",
    "transition_out": "LIGHT TRANSITION: the door's glow becomes the Nobel stage light",
    "connects": "Memory -> reward"
   },
@@ -917,7 +917,7 @@
     "mood": "vindication",
     "notes": "elegant warm key, cool blue backlight haze, gold highlights"
    },
-   "title": "Nobel Prize · 1956",
+   "title": "Nobel Prize \u00b7 1956",
    "transition_out": "cut at pause 72.11-72.48",
    "connects": "Reward -> legacy"
   },

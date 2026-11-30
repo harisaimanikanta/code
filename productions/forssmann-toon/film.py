@@ -63,6 +63,8 @@ def exposure(spec, base=0.0):
 def wt(word, after=0.0, nth=0):
     hits = [w for w in WORDS if w[0].split('(')[0] == word and w[1] >= after]; return hits[nth][1] if hits else None
 M = {}   # shared materials
+ANCH = {}   # v7 graphics anchors: name -> callable() returning a world-space Vector (projected per frame by --anchors)
+def anchor(name, fn): ANCH[name] = fn
 
 # ====================================================================== PREPASS: X-ray film + heart illustration
 def build_anatomy(arm_ab=-0.5, solid_skin=False):
@@ -128,7 +130,7 @@ def set_anatomy():
     for o in [scal] + list(scal.children): key_vis(o, 0, False); key_vis(o, F(30.57), True); key_vis(o, F(32.0), False)
     key(scal, 'location', F(30.57), E0 + Vector((-0.16, -0.12, 0.1))); key(scal, 'location', F(31.75), E0 + Vector((-0.125, -0.025, 0.012)))
     key(scal, 'rotation_euler', F(30.57), Vector((0, math.radians(30), math.radians(25))))
-    Shot(sc, C, '5E', 30.57, [(30.57, tuple(E0 + Vector((0.16, -0.3, 0.13))), tuple(E0 + Vector((-0.02, 0, 0.02)))), (32.0, tuple(E0 + Vector((0.12, -0.25, 0.1))), tuple(E0))], lens=65, fstop=2.8)
+    Shot(sc, C, '5Eold', 99.7, [(30.57, tuple(E0 + Vector((0.16, -0.3, 0.13))), tuple(E0 + Vector((-0.02, 0, 0.02)))), (32.0, tuple(E0 + Vector((0.12, -0.25, 0.1))), tuple(E0))], lens=65, fstop=2.8)
     # heart beats on the words
     A.beat([2.58, 3.3, 3.86, 4.62, 76.4, 77.3, 78.2, 79.1, 80.0, 80.9, 81.34, 82.3, 83.2, 84.1, 85.0, 85.33], 0.06)
     hc = A.heart_root.location; L = A.roads['L'][1]
@@ -142,8 +144,8 @@ def set_anatomy():
     E = L['entry']; sh = A.J('upper_arm.L'); a1 = L['axilla']; tip = lambda f: A.tip_pos(f)
     Shot(sc, C, '1B', 2.1, [(2.1, tuple(sh + Vector((0.12, -0.75, 0.25))), tuple(sh.lerp(hc, 0.3))), (3.6, tuple(hc + Vector((0.05, -0.55, 0.08))), tuple(hc + Vector((-0.01, 0, 0.02))))], lens=50, fstop=4.0)
     Shot(sc, C, '1C', 3.6, [(3.6, tuple(hc + Vector((-0.1, -0.33, 0.08))), tuple(hc + Vector((-0.03, -0.02, 0.04)))), (5.0, tuple(hc + Vector((-0.08, -0.25, 0.07))), tuple(hc + Vector((-0.035, -0.02, 0.045))))], lens=85, fstop=2.8, ease='out')
-    Shot(sc, C, '6A', 32.0, [(32.0, tuple(E + Vector((0.12, -0.24, 0.1))), tuple(E)), (36.0, tuple(E + Vector((-0.06, -0.26, 0.12))), tuple(E + Vector((-0.02, 0, 0.01))))], lens=65, fstop=2.8, ease='smooth')
-    Shot(sc, C, '6B', 36.0, [(36.0, tuple(tip(0.06) + Vector((-0.07, -0.2, -0.03))), tuple(tip(0.06))), (38.2, tuple(tip(0.42) + Vector((-0.08, -0.22, -0.02))), tuple(tip(0.42)))], lens=50, fstop=2.8, ease='linear')
+    Shot(sc, C, '6A', 32.0, [(32.0, tuple(E + Vector((0.2, -0.6, 0.2))), tuple(E + Vector((0.0, 0, 0.05)))), (36.0, tuple(E + Vector((0.05, -0.62, 0.25))), tuple(E + Vector((-0.04, 0, 0.08))))], lens=40, fstop=6.3, ease='smooth')
+    Shot(sc, C, '6B', 36.0, [(36.0, tuple(tip(0.06) + Vector((0.05, -0.75, 0.15))), tuple(tip(0.06) + Vector((0, 0, 0.1)))), (38.2, tuple(tip(0.42) + Vector((0.05, -0.75, 0.1))), tuple(tip(0.42)))], lens=35, fstop=6.3, ease='linear')
     Shot(sc, C, '6C', 38.2, [(38.2, tuple(tip(0.42) + Vector((0.0, -0.4, 0.1))), tuple(tip(0.5))), (40.0, tuple(Vector((0.25, -1.35, 1.42))), tuple(Vector((0.2, 0, 1.28))))], lens=35, fstop=5.6)
     W = L['hand']
     WR = L['wrist']
@@ -154,6 +156,8 @@ def set_anatomy():
                               (81.95, tuple(hc + Vector((0.12, -0.6, 0.15))), tuple(hc))], lens=40, fstop=4.0, ease='linear')
     Shot(sc, C, '13C', 81.95, [(81.95, tuple(hc + Vector((-0.28, -0.3, 0.16))), tuple(L['svc'])), (84.1, tuple(hc + Vector((-0.12, -0.38, 0.12))), tuple(hc + Vector((-0.03, 0, 0.04))))], lens=85, fstop=2.8)
     Shot(sc, C, '13D', 84.1, [(84.1, tuple(hc + Vector((0.05, -0.5, 0.08))), tuple(hc)), (85.9, tuple(Vector((0.28, -1.2, 1.4))), tuple(Vector((0.2, 0, 1.3))))], lens=35, fstop=5.6, ease='out')
+    anchor('heart', lambda: A.heart_root.matrix_world.translation.copy()); anchor('tip', lambda: A.cath[2].matrix_world.translation.copy())
+    anchor('entry', lambda: L['entry']); anchor('wrist', lambda: L['wrist']); anchor('subclavian', lambda: L['subclavian']); anchor('shoulder', lambda: sh)
 
 # ====================================================================== shared characters
 def forssmann(loc=(0, 0, 0), rot=0.0, outfit='doctor', old=False, name='forssmann'):
@@ -199,6 +203,12 @@ def set_or():
     fo = forssmann((1.95, 0.25, 0), face((1.95, 0.25), (2.85, 0.55)))
     nu = nurse((2.82, 0.6, 0), face((2.82, 0.6), (1.95, 0.25)))
     fo.blinks(0, 44); nu.blinks(0, 31, 2.7); nu.visible(0, False); nu.visible(F(19.1), True)
+    # v7 1A: he stands at the trolley and lifts the tube end (the hook shows the doctor AND the tube)
+    t1a = Vector((-0.98, 0.02, 0)); fo.arm.location = t1a; fo.arm.keyframe_insert('location', frame=0); fo.arm.rotation_euler = (0, 0, face(t1a, (-0.95, -0.6))); fo.arm.keyframe_insert('rotation_euler', frame=0)
+    snap(fo.arm, 'location', 17.2, Vector((1.95, 0.25, 0))); snap(fo.arm, 'rotation_euler', 17.2, Euler((0, 0, face((1.95, 0.25), (2.85, 0.55)))))
+    fo.pose(1, {'spine': (0.12, 0, 0), 'head': (0.3, 0, 0)}); fo.pose(F(17.2), {'spine': (0, 0, 0), 'head': (0, 0, 0)}, ramp=1)
+    fo.hand('R', 1, tuple(TR + Vector((0.12, -0.2, 1.0))), 1.0); fo.hand('R', F(2.0), tuple(TR + Vector((0.1, -0.3, 1.12))), 1.0); fo.hand('R', F(17.15), tuple(TR + Vector((0.1, -0.3, 1.12))), 1.0); fo.hand('R', F(17.2), (0, 0, 0), 0.0, ramp=1)
+    fo.fingers(1, 'R', 'pinch'); fo.emote(1, 'focused')
     # 4C: nurse with keys raises one finger on "one"
     t_one = wt('one', 20.0) or 20.52
     nu.emote(F(19.2), 'wary'); fo.emote(F(19.2), 'earnest')
@@ -258,9 +268,9 @@ def set_or():
     side = spot(C, (-2.2, -1.2, 1.9), (-0.95, -0.6, 1.0), '#ffcf96', 0, 35, 0.5, 0.15, 'side_key')
     tray_spot = spot(C, tuple(TR + Vector((0.1, 0.25, 1.15))), tuple(TR + Vector((-0.05, -0.1, 0.89))), '#fff0d8', 0, 28, 0.35, 0.06, 'tray_spot')
     cab = area(C, (2.3, 0.6, 2.3), (3.1, 0.6, 1.2), 0.8, '#fff6e6', 0, 'cab_top')
-    shot_lights([(tray_spot, {'1A': 55}), (rim, {'4B': 120, '4C': 180, '4D': 140, '5A': 90, '5D': 80, '7A': 150}),
+    shot_lights([(tray_spot, {'1A': 30}), (area(C, (-0.2, -2.2, 2.2), (-0.98, -0.3, 1.3), 1.6, '#fff0dc', 0, 'k1a'), {'1A': 260}), (rim, {'4B': 120, '4C': 180, '4D': 140, '5A': 90, '5D': 80, '7A': 150}),
                  (cab, {'4B': 70, '4C': 90, '4D': 60}), (side, {'5D': 140, '5E': 260, '7A': 160})])
-    exposure({'5B': -2.9, '4B': -2.0, '1A': 0.3})
+    exposure({'5B': -2.0, '4B': -0.4, '1A': 0.6})
     for l, d in ((lamp, {'1A': 0, '5B': 45, '5C': 60, '5D': 160, '5E': 60, '7A': 90}),):
         l.data.energy = 380
         for sid, e in d.items(): a, b = T(sid); light_cut(l, a, b, e, 380)
@@ -268,25 +278,28 @@ def set_or():
     # ---- cameras
     trayc = TR + Vector((0.02, -0.15, 0.9))
     leadtip = TR + Vector((0.14, -0.19, 0.9))
-    Shot(sc, C, '1A', 0.0, [(0.0, tuple(leadtip + Vector((0.42, -0.3, 0.16))), tuple(leadtip + Vector((-0.16, 0.08, 0.0)))), (2.1, tuple(leadtip + Vector((0.32, -0.26, 0.13))), tuple(leadtip + Vector((-0.02, 0.01, 0.0))))], lens=65, fstop=4.0, ease='smooth')
+    Shot(sc, C, '1A', 0.0, [(0.0, tuple(TR + Vector((0.75, -1.45, 1.45))), tuple(TR + Vector((0.0, -0.1, 1.15)))), (2.1, tuple(TR + Vector((0.6, -1.2, 1.42))), tuple(TR + Vector((0.0, -0.15, 1.15))))], lens=35, fstop=6.3, ease='smooth')
     cab0 = Vector((3.0, 0.6, 1.0))
-    Shot(sc, C, '4B', 17.2, [(17.2, (2.45, 0.05, 1.05), (3.1, 0.25, 0.98)), (19.1, (2.45, 0.85, 1.12), (3.1, 0.95, 1.0))], lens=85, fstop=2.8, ease='linear')
-    Shot(sc, C, '4C', 19.1, [(19.1, (1.42, -0.2, 1.63), (2.75, 0.64, 1.42)), (21.55, (1.5, -0.05, 1.62), (2.75, 0.66, 1.42))], lens=50, fstop=2.2, focus=None)
+    Shot(sc, C, '4B', 17.2, [(17.2, (1.55, 0.25, 1.4), (3.15, 0.6, 1.15)), (19.1, (1.75, 0.75, 1.4), (3.15, 0.6, 1.15))], lens=32, fstop=6.3, ease='linear')
+    Shot(sc, C, '4C', 19.1, [(19.1, (2.05, -0.6, 1.5), (2.8, 0.6, 1.3)), (21.55, (2.15, -0.45, 1.5), (2.8, 0.6, 1.32))], lens=30, fstop=6.3)
     Shot(sc, C, '4D', 21.55, [(21.55, (2.2, -0.5, 1.55), (2.75, 0.6, 1.45)), (23.3, (2.25, -0.25, 1.3), (2.42, 0.5, 1.1))], lens=50, fstop=2.8)
     Shot(sc, C, '5A', 23.3, [(23.3, (1.3, -1.2, 3.0), (0.2, 0.2, 1.4)), (25.2, (1.5, -1.8, 2.45), (0.15, 0.2, 0.95))], lens=24, fstop=5.6)
-    Shot(sc, C, '5B', 25.2, [(25.2, tuple(arm_r + Vector((-0.05, -0.08, 0.42))), tuple(arm_r)), (26.56, tuple(arm_r + Vector((-0.03, -0.05, 0.36))), tuple(arm_r))], lens=50, fstop=2.8)
+    Shot(sc, C, '5B', 25.2, [(25.2, tuple(arm_r + Vector((1.1, -1.5, 1.0))), tuple(arm_r + Vector((-0.35, 0.2, -0.05)))), (26.56, tuple(arm_r + Vector((0.95, -1.3, 0.9))), tuple(arm_r + Vector((-0.3, 0.15, -0.05))))], lens=30, fstop=6.3)
     amp = lathe(C, [(0.0, 0.0), (0.009, 0.0), (0.009, 0.04), (0.004, 0.05), (0.004, 0.058), (0.006, 0.064), (0.0, 0.068)], ck.m_glass('#f0f6ff', 0.02), tuple(TR + Vector((-0.2, 0.2, 0.885))), name='ampoule')
     syp = TR + Vector((-0.27, 0.15, 0.9))
-    Shot(sc, C, '5C', 26.56, [(26.56, tuple(syp + Vector((0.3, -0.22, 0.1))), tuple(syp + Vector((0.02, 0.0, 0.0)))), (28.0, tuple(syp + Vector((0.22, -0.18, 0.08))), tuple(syp + Vector((0.09, 0.0, 0.0))))], lens=85, fstop=2.8)
-    Shot(sc, C, '5Cx', 99.0, [(26.56, tuple(arm_r + Vector((0.32, -0.25, 0.15))), tuple(arm_r + Vector((0.15, -0.09, 0.08)))), (28.0, tuple(arm_r + Vector((0.24, -0.24, 0.12))), tuple(arm_r + Vector((0.06, -0.03, 0.05))))], lens=100, fstop=2.0)
+    Shot(sc, C, '5Cold', 99.9, [(26.56, tuple(syp + Vector((0.3, -0.22, 0.1))), tuple(syp + Vector((0.02, 0.0, 0.0)))), (28.0, tuple(syp + Vector((0.22, -0.18, 0.08))), tuple(syp + Vector((0.09, 0.0, 0.0))))], lens=85, fstop=2.8)
+    Shot(sc, C, '5C', 26.56, [(26.56, tuple(arm_r + Vector((0.45, -0.5, 0.42))), tuple(arm_r + Vector((0.08, -0.03, 0.03)))), (28.0, tuple(arm_r + Vector((0.38, -0.42, 0.36))), tuple(arm_r + Vector((0.06, -0.03, 0.03))))], lens=40, fstop=6.3)
     sc.frame_set(F(28.5)); bpy.context.view_layer.update(); nf = nu.head_world()
     fwd = Vector((-0.65, -0.35, 1.28)); dd = (nf - fwd); dd.z = 0; dd.normalize(); sd = dd.cross(Vector((0, 0, 1))) * float(os.environ.get('SD5', '1')); c0 = nf + dd * 0.32 + sd * 0.42 + Vector((0, 0, 0.14))
     d_n = (nf - c0).length; d_f = (fwd - c0).length
     aim0 = nf.lerp(fwd, 0.35); aim1 = nf.lerp(fwd, 0.55)
-    Shot(sc, C, '5D', 28.0, [(28.0, tuple(c0), tuple(aim0), None, d_n), (29.6, tuple(c0 + Vector((0, 0, 0.02))), tuple(aim0.lerp(aim1, 0.5)), None, d_n), (30.5, tuple(c0 + Vector((0, 0, 0.04))), tuple(aim1), None, d_f)], lens=65, fstop=2.0)
-    Shot(sc, C, '5Ex', 99.5, [(30.57, tuple(el + Vector((0.32, -0.3, 0.22))), tuple(el)), (32.0, tuple(el + Vector((0.22, -0.22, 0.16))), tuple(el))], lens=85, fstop=2.8)
+    Shot(sc, C, '5D', 28.0, [(28.0, (1.35, -2.55, 1.75), (-0.35, -0.3, 1.0)), (30.57, (1.15, -2.35, 1.7), (-0.45, -0.3, 1.0))], lens=28, fstop=6.3)
+    Shot(sc, C, '5E', 30.57, [(30.57, tuple(el + Vector((0.55, -0.75, 0.55))), tuple(el + Vector((0.0, 0.05, 0.12)))), (32.0, tuple(el + Vector((0.45, -0.6, 0.45))), tuple(el + Vector((0.0, 0.03, 0.08))))], lens=35, fstop=6.3)
     hw = Vector((-0.98, -0.08, 1.58))
     Shot(sc, C, '7A', 40.0, [(40.0, tuple(hw + Vector((0.75, -1.05, -0.3))), tuple(hw + Vector((0.05, -0.2, -0.38)))), (43.6, tuple(hw + Vector((0.55, -0.6, -0.08))), tuple(hw + Vector((0, -0.04, -0.06))))], lens=65, fstop=2.0)
+    anchor('leadtip', lambda: leadtip); anchor('nurse_head', lambda: nu.head_world()); anchor('fo_head', lambda: fo.head_world()); anchor('strap', lambda: strap.matrix_world.translation.copy())
+    anchor('syr', lambda: syr.matrix_world.translation.copy()); anchor('arm_r', lambda: arm_r); anchor('fo_elbow', lambda: fo.bone_world('forearm.L', 0.06)); anchor('cab', lambda: cab0)
+    anchor('nurse_hand', lambda: nu.bone_world('hand.R', 1.0)); anchor('fo_chest', lambda: fo.bone_world('chest', 0.7)); anchor('tray', lambda: trayc)
 
 # ====================================================================== SET: ward (1929 belief)
 def set_ward():
@@ -330,6 +343,7 @@ def set_ward():
     # cameras: 2A lateral track along the aisle (beds pass in the foreground), 2B push between the two doctors to the chart
     Shot(sc, C, '2A', 0.0, [(5.0, (-4.8, -1.0, 1.35), (-4.0, 2.4, 1.9)), (6.7, (-2.8, -1.0, 1.35), (-2.0, 2.4, 1.9))], lens=35, fstop=5.6, ease='linear')
     Shot(sc, C, '2B', 6.7, [(6.7, (5.05, -1.6, 1.72), (5.0, 1.0, 1.45), None, 3.0), (8.6, (5.05, -0.6, 1.66), (5.0, 1.0, 1.45), None, 1.9), (10.3, (5.02, -0.25, 1.62), (5.0, 1.0, 1.45), None, 1.45)], lens=50, fstop=2.8)
+    anchor('chart_heart', lambda: pt0); anchor('d1_head', lambda: d1.head_world()); anchor('d2_head', lambda: d2.head_world())
 
 # ====================================================================== SET: chief's office (the refusal)
 def set_office():
@@ -374,9 +388,10 @@ def set_office():
     k3b = area(C, (-0.9, 0.2, 2.0), (0.55, -1.1, 1.6), 0.8, '#ffd8a8', 0, 'k3b')
     shot_lights([(k3c, {'3C': 90}), (k3b, {'3B': 110})])
     haze(C, (0, 0, 1.6), (5.4, 4.9, 3.2), 0.008)
-    Shot(sc, C, '3A', 10.3, [(10.3, (-0.25, 2.0, 1.32), (0.85, -2.3, 1.3)), (12.0, (-0.2, 1.85, 1.34), (0.6, -1.4, 1.35))], lens=40, fstop=2.8)
+    Shot(sc, C, '3A', 10.3, [(10.3, (-1.15, 1.3, 1.5), (0.85, -2.3, 1.25)), (12.0, (-1.1, 1.2, 1.52), (0.55, -1.2, 1.3))], lens=30, fstop=6.3)
     Shot(sc, C, '3B', 12.0, [(12.0, (0.05, 0.3, 1.82), (0.55, -1.1, 1.6)), (14.3, (0.15, -0.1, 1.8), (0.55, -1.1, 1.6))], lens=65, fstop=2.0)
     Shot(sc, C, '3C', 14.3, [(14.3, (0.3, 0.35, 0.9), (0.0, 1.6, 1.3)), (15.2, (0.28, 0.42, 0.9), (0.0, 1.6, 1.3)), (15.85, (0.28, 0.42, 0.9), (0.0, 1.6, 1.3))], lens=35, fstop=4.0, ease='out')
+    anchor('fo_head', lambda: fo.head_world()); anchor('chief_head', lambda: chief.head_world()); anchor('sketch', lambda: sketch.matrix_world.translation.copy()); anchor('folder', lambda: folder.matrix_world.translation.copy())
 
 # ====================================================================== SET: corridor (4A walk away, 7B walk to the X-ray room, 11A memory)
 def set_corridor():
@@ -428,6 +443,7 @@ def set_corridor():
     Shot(sc, C, '7B', 43.6, [(43.6, (4.8, 0.35, 1.5), (2.7, -0.25, 1.4)), (45.6, (6.6, 0.4, 1.45), (5.4, -0.25, 1.4)), (46.6, (7.2, 0.45, 1.45), (7.0, -0.2, 1.4)), (47.6, (7.0, 0.45, 1.5), (12.0, 0.0, 1.55))], lens=32, fstop=4.0)
     light_cut(door_light, *T('7B'), 700, 120)
     Shot(sc, C, '11A', 66.7, [(66.7, (6.1, -0.1, 1.62), (9.3, -0.15, 1.35)), (69.95, (9.2, -0.05, 1.62), (12.0, 0.0, 1.45))], lens=35, fstop=4.0, ease='linear', shake=0.003)
+    anchor('fo_head', lambda: fo.head_world()); anchor('door_sign', lambda: Vector((L / 2 - 0.05, 0.5, 2.0))); anchor('fo_elbow', lambda: fo.bone_world('forearm.L', 0.06))
 
 # ====================================================================== SET: X-ray room (the reveal)
 def set_xray():
@@ -464,7 +480,8 @@ def set_xray():
     Shot(sc, C, '8B', 49.3, [(49.3, tuple(fl + Vector((-0.9, -0.42, 0.03))), tuple(fl)), (52.95, tuple(tipw + Vector((-0.36, 0.0, 0.0))), tuple(tipw))], lens=50, fstop=4.0, ease='out')
     hf = Vector((1.6, 0.45, 1.66))
     exposure({'8C': -0.9})
-    Shot(sc, C, '8C', 52.95, [(52.95, (1.3, -0.75, 1.58), tuple(hf + Vector((0.25, 0.0, -0.08)))), (55.0, (1.38, -0.5, 1.62), tuple(hf + Vector((0.18, 0.0, -0.04))))], lens=65, fstop=2.0, ease='out')
+    Shot(sc, C, '8C', 52.95, [(52.95, (2.25, -0.2, 1.6), tuple(hf + Vector((0.0, 0.0, -0.12)))), (55.0, (2.15, -0.05, 1.6), tuple(hf + Vector((0.0, 0.0, -0.08))))], lens=35, fstop=6.3, ease='out')
+    anchor('tipw', lambda: tipw); anchor('film', lambda: fl); anchor('fo_head', lambda: fo.head_world())
 
 # ====================================================================== SET: Berlin office (the famous surgeon)
 def set_berlin():
@@ -495,7 +512,8 @@ def set_berlin():
     fill = area(C, (1.5, -1.0, 1.8), (-0.3, 2.1, 1.5), 1.0, '#c8d4e8', 0, 'fill9b', shadow=False)
     shot_lights([(fill, {'9B': 25})])
     Shot(sc, C, '9A', 55.0, [(55.0, (0.0, 0.62, 1.4), (0.05, 0.76, 0.77)), (56.85, (0.04, 0.68, 1.2), (0.05, 0.76, 0.77))], lens=50, fstop=4.0)
-    Shot(sc, C, '9B', 56.85, [(56.85, (0.9, 0.2, 0.75), (-0.3, 2.1, 1.55)), (59.27, (0.45, -0.05, 0.75), (-0.2, 2.0, 1.5))], lens=40, fstop=2.8)
+    Shot(sc, C, '9B', 56.85, [(56.85, (0.35, 0.75, 1.5), (-0.3, 2.15, 1.35)), (59.27, (0.2, 0.95, 1.5), (-0.3, 2.15, 1.38))], lens=30, fstop=6.3)
+    anchor('sur_head', lambda: sur.head_world()); anchor('journal', lambda: journal.matrix_world.translation.copy())
 
 # ====================================================================== SET: amphitheatre (the circus)
 def set_amphi():
@@ -508,7 +526,8 @@ def set_amphi():
     spot(C, (0.0, 6.5, 6.0), (0, 0, 1.2), '#7890b8', 600, 18, 0.5, 0.2, 'rim_spot')
     area(C, (0, -3, 9), (0, 0, 2), 6.0, '#c89868', 900, 'tier_bounce', shadow=False)
     haze(C, (0, 0, 4.0), (12, 12, 8.0), 0.02, '#ffffff', 0.65)
-    Shot(sc, C, '9C', 59.27, [(59.27, (0.6, -3.2, 2.4), (0, 0, 1.0)), (61.3, (0.5, -2.2, 8.0), (0, 0, 0.5))], lens=24, fstop=8.0, ease='smooth')
+    Shot(sc, C, '9C', 59.27, [(59.27, (0.3, 2.3, 1.6), (0, 0, 1.2)), (61.3, (0.5, 3.4, 2.4), (0, 0, 1.0))], lens=30, fstop=6.3, ease='smooth')
+    anchor('fo_head', lambda: fo.head_world())
 
 # ====================================================================== SET: small-town practice (years later)
 def set_town():
@@ -542,8 +561,9 @@ def set_town():
     t_bl = wt('bladders', 64.5) or 65.0
     old.look(F(t_bl + 0.4), 0.15, 0.2)
     haze(C, (0, 0, 1.5), (4.1, 3.9, 2.9), 0.008)
-    Shot(sc, C, '10A', 61.3, [(61.3, (0.35, 1.45, 1.6), (-0.45, 2.0, 1.55)), (62.6, (0.0, 0.9, 1.6), (0.3, 1.5, 1.35)), (64.45, (-0.75, -0.5, 1.55), (0.6, 1.15, 1.2))], lens=40, fstop=2.8)
-    Shot(sc, C, '10B', 64.45, [(64.45, (1.0, -1.25, 1.18), (1.25, -0.6, 1.04), None, 0.68), (65.2, (0.98, -1.22, 1.18), (1.2, -0.55, 1.04), None, 0.68), (66.0, (0.96, -1.2, 1.2), (0.8, 0.6, 1.2), None, 2.3), (66.7, (0.95, -1.18, 1.2), (0.75, 0.7, 1.2), None, 2.3)], lens=85, fstop=2.0)
+    Shot(sc, C, '10A', 61.3, [(61.3, (1.35, -0.95, 1.55), (0.6, 1.15, 1.2)), (64.45, (1.05, -0.55, 1.5), (0.6, 1.15, 1.25))], lens=30, fstop=6.3)
+    Shot(sc, C, '10B', 64.45, [(64.45, (-0.05, -0.35, 1.45), (0.6, 1.0, 1.1)), (66.7, (0.1, -0.15, 1.45), (0.6, 1.0, 1.15))], lens=32, fstop=6.3)
+    anchor('old_head', lambda: old.head_world())
 def _rain_mat():
     """Rain on glass: transparent glass whose normal is perturbed by animated drops and streaks."""
     m, n, b = ck._base('rain', '#f2f6fa', 0.0); b.inputs['Transmission Weight'].default_value = 1.0
@@ -585,6 +605,7 @@ def set_nobel():
     area(C, (0, -6, 4), (0, 2, 2), 6, '#3a4a7a', 200, 'hall_fill', shadow=False)
     haze(C, (0, 0, 3.0), (14, 12, 6.0), 0.012, '#ffffff', 0.6)
     Shot(sc, C, '11B', 69.95, [(69.95, (-0.55, -0.7, 1.55), (-0.6, -0.3, 1.42), None, 0.42), (70.9, (-0.4, -1.05, 1.75), (-0.2, 0.3, 1.8), None, 1.6), (72.3, (0.05, -0.55, 2.15), (0.4, 1.3, 2.35), None, 1.9)], lens=50, fstop=2.8)
+    anchor('medal', lambda: case.matrix_world.translation.copy() if hasattr(case, 'matrix_world') else Vector((-0.6, -0.3, 1.42))); anchor('old_head', lambda: old.head_world())
 
 # ====================================================================== SET: modern cath lab (today)
 def set_cathlab():
@@ -608,10 +629,33 @@ def set_cathlab():
     area(C, (2.5, -2.5, 2.2), (0, 0, 1.2), 1.6, '#ffffff', 160, 'key'); area(C, (-2.5, 2.0, 2.5), (0, 0, 1.3), 1.4, '#a8c8ff', 200, 'rim')
     exposure({'12A': -2.0})
     Shot(sc, C, '12A', 72.3, [(72.3, (2.3, -2.3, 1.75), (0.1, 0.1, 1.25)), (74.3, (2.9, -0.6, 1.8), (0.1, 0.1, 1.25)), (76.2, (2.6, 1.1, 1.85), (0.1, 0.1, 1.25))], lens=32, fstop=4.0, ease='linear')
+    anchor('monitor', lambda: Vector((1.4, -0.4, 1.9))); anchor('table', lambda: Vector((0, 0.1, 1.15)))
 
 BUILD = {'anatomy': set_anatomy, 'or': set_or, 'ward': set_ward, 'office': set_office, 'corridor': set_corridor, 'xray': set_xray, 'berlin': set_berlin,
          'amphi': set_amphi, 'town': set_town, 'nobel': set_nobel, 'cathlab': set_cathlab}
 t0 = time.time(); BUILD[SET](); print(f'BUILD {SET} {time.time() - t0:.1f}s')
+# v7 clean look: deep focus so the viewer can read every shot (no razor-thin focus / blurred subjects, user feedback L071)
+MINF = float(os.environ.get('MIN_FSTOP', '6.3'))
+for _cd in bpy.data.cameras:
+    if _cd.dof.use_dof and _cd.dof.aperture_fstop < MINF: _cd.dof.aperture_fstop = MINF
+# v7 daylight outside the windows (black windows read as night/gloom) and a gentle per-set lift so every shot reads clearly
+DAY = {'ward': ('#b9cde4', 1.6), 'office': ('#b9cde4', 1.3), 'corridor': ('#b9cde4', 1.4), 'or': ('#c4d4e6', 1.3), 'town': ('#9fb4cc', 1.0), 'xray': None}
+if DAY.get(SET):
+    _bg = sc.world.node_tree.nodes.get('Background'); _bg.inputs['Color'].default_value = (*hexc(DAY[SET][0]), 1); _bg.inputs['Strength'].default_value = DAY[SET][1]
+# camera-mounted soft fill (an on-camera soft box), live only during its own shot: lifts faces evenly in every set
+CAMFILL = {'corridor': 260, 'town': 220, 'amphi': 500, 'nobel': 220, 'berlin': 180, 'xray': 140, 'office': 140, 'ward': 160, 'or': 80}.get(SET, 0)
+if CAMFILL:
+    for _cam in [o for o in bpy.data.objects if o.type == 'CAMERA' and o.name.startswith('cam_') and o.name[4:] in SHOTS]:
+        _ld = bpy.data.lights.new('camfill_' + _cam.name, 'AREA'); _ld.size = 1.2; _ld.color = hexc('#fff3e6'); _ld.use_shadow = True
+        _lo = bpy.data.objects.new('camfill_' + _cam.name, _ld); C.objects.link(_lo); _lo.parent = _cam; _lo.location = (0.25, 0.35, 0.2)
+        light_cut(_lo, *T(_cam.name[4:]), CAMFILL, 0.0)
+LIFT = {'ward': 0.6, 'office': 0.7, 'corridor': 0.5, 'xray': 0.4, 'amphi': 0.7, 'town': 0.6, 'berlin': 0.4, 'or': 0.3}.get(SET, 0.0)
+if LIFT:
+    _ad = sc.animation_data
+    _fcs = [fc for fc in ck._fcurves(_ad.action) if fc.data_path == 'view_settings.exposure'] if _ad and _ad.action else []
+    if _fcs:
+        for kp in _fcs[0].keyframe_points: kp.co[1] += LIFT; kp.handle_left[1] += LIFT; kp.handle_right[1] += LIFT
+    else: sc.view_settings.exposure += LIFT
 sc.frame_start = 0; sc.frame_end = F(SB['duration'])
 
 def render_frame(f, path):
@@ -625,6 +669,17 @@ if '--stills' in argv:
     for spec in ids:
         sid, _, frac = spec.partition('@'); a, b = T(sid); t = a + (b - a) * (float(frac) if frac else 0.5)
         t1 = time.time(); render_frame(F(t), os.path.join(out, f'{sid}_{t:05.2f}.png')); print(f'STILL {sid} {t:.2f} {time.time() - t1:.1f}s', flush=True)
+if '--anchors' in argv:   # screen positions (u,v from top-left, 0..1) of every anchor on every frame of this set's shots
+    from bpy_extras.object_utils import world_to_camera_view
+    out = {}; path = os.path.join(HERE, 'anchors', SET + '.json'); os.makedirs(os.path.dirname(path), exist_ok=True)
+    for s_ in shots_of(SET):
+        a, b = T(s_['id'])
+        for f in range(F(a), F(b) + 1):
+            sc.frame_set(f); cam = shot_at(sc, f); bpy.context.view_layer.update(); row = {}
+            for n, fn in ANCH.items():
+                p_ = world_to_camera_view(sc, cam, fn()); row[n] = [round(p_.x, 4), round(1 - p_.y, 4), round(p_.z, 3)]
+            out[f] = row
+    json.dump(out, open(path, 'w')); print('ANCHORS', SET, len(out), list(ANCH))
 if '--render' in argv:
     out = arg('--out', os.path.join(HERE, 'frames')); os.makedirs(out, exist_ok=True)
     only = arg('--shots'); ids = only.split(',') if only else [s['id'] for s in shots_of(SET)]

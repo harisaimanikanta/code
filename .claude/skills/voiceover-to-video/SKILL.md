@@ -12,8 +12,17 @@ Skill folder: `${CLAUDE_SKILL_DIR}`.
 The output is ALWAYS a professionally art-directed, premium **stylized cartoon 3D** film: appealing sculpted cartoon characters
 with smooth geometry, large expressive eyes, real fingers and designed clothing; subtle satin SSS skin (controlled highlights on the
 forehead, nose, cheeks and chin, never flat, never oily); physically convincing soft shadows (contact shadows, AO, self-shadowing);
-smooth detailed cartoon sets with real material separation, haze and depth; large soft key + fill + rim + bounce lighting; and
-Cycles rendering with DoF, motion blur and denoising.
+smooth detailed cartoon sets with real material separation and depth; large soft key + fill + rim + bounce lighting; and
+clean Cycles rendering (20+ spp, denoised, deep focus). **v7 (lesson L071, user feedback): NO grain, NO fog/haze glow, NO film
+grain or sepia in post, NO razor-thin focus, NO shots whose subject is a blurred back of a head or a macro of nothing.** Bodies are
+SDF-sculpted (`sdfbody.py`): soft shoulders/elbows, chunky 4-finger hands that start inside the cuff (never detached).
+
+**Explainer clarity (L071):** a 3D cartoon Short must *explain* the voiceover. Before storyboarding, study 3-6 reference explainer
+Shorts (YouTube storyboard sprites: `yt-dlp --extractor-args youtube:player_client=mweb -f sb0 --write-thumbnail URL`, then tile the
+frames). Then every line gets (1) a clear medium shot of WHO does WHAT, (2) an on-screen graphic from `scripts/gfx.py`: name tags,
+labels with pointers on the object, rings on the key detail, stamps (NO!), speech bubbles, year titles/counters and measuring
+brackets, tracked to 3D anchors exported by `film.py --anchors`. Spec them in the production's `gfx_spec.py`; post composites them
+under the captions. Preview the graphics over the stills contact sheet before the full render.
 **Never:** photoreal humans or skin, live-action looks, Minecraft or voxel worlds, low-poly primitives, flat 2D or cel/outline
 shading, a cheap plastic-toy look, oversized body parts, or mixed styles in one film.
 **Read `references/cartoon-3d-style.md` before every production** (style sheet, skin shader, lighting rig, consistency gate).
