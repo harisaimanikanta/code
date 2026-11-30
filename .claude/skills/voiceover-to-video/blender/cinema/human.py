@@ -34,10 +34,12 @@ FINGERS = {'thumb': (0.62, -0.02, 0.022, 0.75), 'index': (0.0, -0.012, 0.0, 1.0)
 # large expressive eyes with big irises + wet cornea, soft simplified nose/lips, fuller cheeks, rounder cranium, thicker shaped brows,
 # chunkier fingered hands, stronger expression shape keys, satin SSS skin (controlled coat sheen, no pores).
 # 'realistic' keeps the v5 documentary proportions. Never mix the two in one film (visual consistency rule).
-TOON = dict(name='toon', head=1.3, eye_r=0.0168, eye_x=0.034, eye_z=0.12, eye_out=0.0047, iris=(0.27, 0.6), socket=0.75, nose=0.95,
-            nasolabial=0.0, cheek=1.0, lips=1.0, chin=0.75, brow_ridge=0.45, cranium=0.12, crown=0.12, width=1.1, jaw=1.42, expr=1.7, brow_r=1.7, finger=1.22, hand=1.12, neck=1.45)
+TOON = dict(name='toon', head=1.28, eye_r=0.0215, eye_x=0.037, eye_z=0.12, eye_out=0.0047, iris=(0.29, 0.62), socket=0.8, nose=1.55,
+            nasolabial=0.0, cheek=1.0, lips=1.25, chin=0.9, brow_ridge=0.6, cranium=0.12, crown=0.12, width=1.1, jaw=1.3, expr=1.7, brow_r=2.6, finger=1.0, hand=1.0, neck=0.98,
+            ear=1.3, lash=1.8, lid=0.26, mouth_w=1.3)
 REAL = dict(name='realistic', head=1.0, eye_r=0.0118, eye_x=0.032, eye_z=0.126, eye_out=0.0032, iris=(0.2, 0.44), socket=1.0, nose=1.0,
-            nasolabial=1.0, cheek=0.0, lips=1.0, chin=1.0, brow_ridge=1.0, cranium=0.0, crown=0.0, width=1.0, jaw=1.0, expr=1.0, brow_r=1.0, finger=1.0, hand=1.0, neck=1.0)
+            nasolabial=1.0, cheek=0.0, lips=1.0, chin=1.0, brow_ridge=1.0, cranium=0.0, crown=0.0, width=1.0, jaw=1.0, expr=1.0, brow_r=1.0, finger=1.0, hand=1.0, neck=1.0,
+            ear=1.0, lash=1.0, lid=0.32, mouth_w=1.0)
 STYLE = dict(TOON)
 def set_style(name='toon'):
     STYLE.clear(); STYLE.update(TOON if name == 'toon' else REAL); return STYLE
@@ -214,19 +216,21 @@ class Human:
         long_ = outfit in ('doctor', 'nurse')
         # torso garment: rib cage, shoulder yoke, waist, hips (+ skirt/coat tails), front at y ~ -0.118 so lapels/buttons sit on it
         T = [B.Ell((0, 0.006, 1.345), (0.158 * fem * bd, 0.112 * bd, 0.135), 'chest'),
-             B.Ell((0, 0.012, 1.437), (0.178 * fem * bd, 0.096 * bd, 0.062), 'chest'),
+             B.Ell((0, 0.014, 1.41), (0.222 * fem * bd, 0.1 * bd, 0.075), 'chest'),
              B.Ell((0, 0.004, 1.17), (0.143 * (0.9 if s.female else 1) * bd, 0.105 * bd, 0.15), {'spine': 0.8, 'chest': 0.2}),
              B.Ell((0, 0.0, 0.975), (0.172 * (1.1 if s.female else 1) * bd, 0.115 * bd, 0.11), 'hips')]
         if s.female and outfit == 'nurse': T.append(B.Ell((0, -0.03, 1.33), (0.12, 0.09, 0.075), 'chest'))
-        if long_: T.append(B.Cone((0, 0.0, 0.98), (0, 0.012, hem_z), 0.172 * bd * (1.08 if s.female else 1), (0.192 if outfit == 'doctor' else 0.235) * bd, 'hips', 0.03))
+        if long_: T.append(B.Cone((0, 0.0, 0.98), (0, 0.012, hem_z), 0.172 * bd * (1.08 if s.female else 1), (0.18 if outfit == 'doctor' else 0.235) * bd, 'hips', 0.03))
+        if outfit == 'doctor': T.append(B.K(B.Ell((0, -0.19, 0.55), (0.075, 0.15, 0.38), 'hips'), 0.012, neg=True))   # open coat front (trousers show)
         else: T.append(B.Cone((0, 0.0, 0.99), (0, 0.0, hem_z), 0.172 * bd, 0.172 * bd, 'hips', 0.03))
         s.top = s._attach(B.build(s.name + '_top', T, k=0.04, h=0.0045, coll=C, mat=top_m, scale=k, smooth=2))
         # sleeves (own meshes): shoulder cap, upper arm, elbow, forearm, ending in a cuff around the wrist
         for sd in ('L', 'R'):
             sx = 1 if sd == 'L' else -1; sh, el, wr = V('shoulder.' + sd), V('elbow.' + sd), V('wrist.' + sd)
             sr = 0.052 if outfit != 'nurse' else 0.047
-            S = [B.Ell(sh + np.array((-sx * 0.03, 0.006, -0.022)), (0.05, 0.05, 0.048), {'upper_arm.' + sd: 0.55, 'chest': 0.45}),
-                 B.Cap(sh, el, sr * bd, sr * 0.86 * bd, 'upper_arm.' + sd),
+            sh2 = sh + (el - sh) * 0.13   # sleeve starts below the shoulder line; the torso yoke makes the shoulder silhouette
+            S = [B.Ell(sh2 + np.array((-sx * 0.006, 0.004, 0.0)), (sr, sr, sr), {'upper_arm.' + sd: 0.55, 'chest': 0.45}),
+                 B.Cap(sh2, el, sr * bd, sr * 0.86 * bd, 'upper_arm.' + sd),
                  B.Cap(el, wr + (el - wr) * 0.06, sr * 0.84 * bd, sr * 0.8 * bd, 'forearm.' + sd)]
             o = s._attach(B.build(s.name + '_sleeve' + sd, S, k=0.025, h=0.004, coll=C, mat=top_m, scale=k))
             cuffp = wr + (el - wr) * 0.07; dirv = Vector(tuple(_n3(wr - el)))
@@ -238,7 +242,7 @@ class Human:
         rr = 0.78 if outfit == 'nurse' else 1.0
         for sd in ('L', 'R'):
             sx = 1 if sd == 'L' else -1; hp, kn, an = V('hip.' + sd), V('knee.' + sd), V('ankle.' + sd)
-            L_ = [B.Cap(np.array((sx * 0.06, 0.0, 0.99)), hp, 0.078 * rr * bd, 0.08 * rr * bd, {'hips': 0.6, 'thigh.' + sd: 0.4}),
+            L_ = [B.Cap(np.array((sx * 0.052, 0.0, 0.98)), hp, 0.07 * rr * bd, 0.076 * rr * bd, {'hips': 0.6, 'thigh.' + sd: 0.4}),
                   B.Cap(hp, kn, 0.084 * rr * bd, 0.062 * rr * bd, 'thigh.' + sd),
                   B.Cap(kn, an + np.array((0, 0, 0.035)), 0.061 * rr * bd, 0.05 * rr * bd, 'shin.' + sd)]
             s._attach(B.build(s.name + '_leg' + sd, L_, k=0.02, h=0.004, coll=C, mat=leg_m, scale=k))
@@ -251,7 +255,7 @@ class Human:
                                               B.Cap(V('head'), V('head') + np.array((0, 0, 0.03)), 0.042 * nk, 0.042 * nk, 'head')], k=0.02, h=0.003, coll=C, mat=M['skin'], scale=k))
         s.hands = []
         for sd in ('L', 'R'):
-            s.hands.append(s._attach(B.build(s.name + '_hand' + sd, B.hand_prims(J['wrist.' + sd], J['knuck.' + sd], sd), k=0.009, h=0.0015, coll=C, mat=M['skin'], scale=k, sigma=0.006)))
+            s.hands.append(s._attach(B.build(s.name + '_hand' + sd, B.hand_prims(J['wrist.' + sd], J['knuck.' + sd], sd), k=0.004, h=0.0012, coll=C, mat=M['skin'], scale=k, sigma=0.006)))
         s._dress(outfit)
 
     def _bonepart(s, o, bone):
@@ -295,15 +299,17 @@ class Human:
 
     # ------------------------------------------------ head
     def _head(s, skin, hair, hair_style, eyes, glasses, moustache):
-        C = s.coll; H0 = s._p('head') + Vector((0, -0.005 * s.k, (-0.042 - (0.035 if STYLE['name'] == 'toon' else 0.0)) * s.k)); k = s.k * 1.05 * STYLE['head']; s.hk = k   # chin-level origin; head 5 % over-scale reads better on screen
-        o = s._sculpt_head(H0, k); o.data.materials.append((_toon_face_material if STYLE['name'] == 'toon' else _face_material)(s.skin_hex, '#a85a50' if not s.female else '#b0505a', s.age)); ck.subsurf(o, 1, 2)
+        C = s.coll; H0 = s._p('head') + Vector((0, -0.005 * s.k, (-0.042 - (0.05 if STYLE['name'] == 'toon' else 0.0)) * s.k)); k = s.k * 1.05 * STYLE['head']; s.hk = k   # chin-level origin; head 5 % over-scale reads better on screen
+        o = s._sculpt_head(H0, k); o.data.materials.append((_toon_face_material if STYLE['name'] == 'toon' else _face_material)(s.skin_hex, '#a85a50' if not s.female else '#b0505a', s.age))
+        if not s.toon: ck.subsurf(o, 1, 2)
         s.headmesh = s._bonepart(o, 'head')
         s._eyes(o, H0, k, eyes)
         s._ears(H0, k)
-        if hair_style != 'none': s._hair(o, H0, k, hair_style)
+        if hair_style != 'none': (s._hair_sdf if s.toon else s._hair)(o, H0, k, hair_style)
         if glasses: s._glasses(H0, k)
         if moustache: s._moustache(H0, k)
     def _sculpt_head(s, H0, k):
+        if s.toon: return s._sculpt_head_sdf(H0, k)
         bpy.ops.mesh.primitive_uv_sphere_add(segments=(160 if STYLE['name'] == 'toon' else 96), ring_count=(128 if STYLE['name'] == 'toon' else 64), radius=1.0, location=(0, 0, 0)); o = bpy.context.object; ck._link(o, s.coll); o.name = s.name + '_head'
         ax, ay, az = 0.077, 0.1, 0.12; cz = 0.12
         fem = s.female
@@ -339,16 +345,29 @@ class Human:
             if 0.07 < z < 0.14:
                 t = (0.14 - z) / 0.055; prof = 0.022 * min(1.0, t) ** 1.3 if z > 0.083 else 0.022 * max(0, 1 - (0.083 - z) / 0.012)
                 d -= STYLE['nose'] * prof * math.exp(-(x * x) / (2 * (0.0042 + 0.0035 * min(1, t)) ** 2))
-            d -= 0.004 * (1.6 if STYLE['name'] == 'toon' else 1.0) * g(x, 0, z, 0, 0.087, 0.0075 * (1.35 if STYLE['name'] == 'toon' else 1.0), 0.006 * (1.3 if STYLE['name'] == 'toon' else 1.0))   # nose tip bulb (toon: round button)
-            d -= 0.0055 * STYLE['lips'] * g(x, 0, z, 0, 0.062, 0.017, 0.0045 * (1.25 if STYLE['name'] == 'toon' else 1.0))   # upper lip
-            d -= 0.0065 * STYLE['lips'] * g(x, 0, z, 0, 0.047, 0.016, 0.005 * (1.25 if STYLE['name'] == 'toon' else 1.0))    # lower lip
-            d += (0.0055 if STYLE['name'] == 'toon' else 0.0035) * STYLE['lips'] * g(x, 0, z, 0, 0.0555, 0.021, 0.0014)   # lip line (toon: a readable mouth crease)
+            d -= 0.004 * (2.6 if STYLE['name'] == 'toon' else 1.0) * g(x, 0, z, 0, 0.086, 0.0075 * (1.75 if STYLE['name'] == 'toon' else 1.0), 0.006 * (1.6 if STYLE['name'] == 'toon' else 1.0))   # nose tip bulb (toon: big round bulb)
+            mw_ = STYLE['mouth_w']
+            d -= 0.0055 * STYLE['lips'] * g(x, 0, z, 0, 0.062, 0.017 * mw_, 0.0045 * (1.25 if STYLE['name'] == 'toon' else 1.0))   # upper lip
+            d -= 0.0065 * STYLE['lips'] * g(x, 0, z, 0, 0.047, 0.016 * mw_, 0.005 * (1.25 if STYLE['name'] == 'toon' else 1.0))    # lower lip
+            d += (0.0055 if STYLE['name'] == 'toon' else 0.0035) * STYLE['lips'] * g(x, 0, z, 0, 0.0555, 0.021 * mw_, 0.0014)   # lip line (toon: a readable mouth crease)
+            if STYLE['name'] == 'toon':
+                for sx_ in (-1, 1): d += 0.0035 * g(x, 0, z, sx_ * 0.021 * mw_, 0.0555, 0.0035, 0.004)   # mouth corners tuck in
             d += 0.004 * STYLE['chin'] * g(x, 0, z, 0, 0.036, 0.02, 0.004)                         # chin crease
             d -= 0.007 * STYLE['chin'] * g(x, 0, z, 0, 0.018, 0.02 * (1.3 if STYLE['name'] == 'toon' else 1.0), 0.011)   # chin
             return d
         for v, (x, y, z) in zip(me.vertices, base):
             w = max(0.0, -y / ay)   # only the front
             v.co = Vector((x, y + front(x, z) * min(1.0, w * 1.6) if y < 0 else y, z))
+        return s._head_keys(o, H0, k)
+    def _sculpt_head_sdf(s, H0, k):
+        """v7 toon head: sculpted SDF masses + features (sdfbody.head_prims), meshed by marching cubes in head units."""
+        o = sdfbody.build(s.name + '_head', sdfbody.head_prims(s.female, s.age, STYLE['eye_x'], STYLE['eye_z'], 1.15, STYLE['mouth_w']),
+                          k=0.02, h=0.0015, coll=s.coll, scale=1.0, sigma=0.01, smooth=2)
+        for vg in list(o.vertex_groups): o.vertex_groups.remove(vg)
+        return s._head_keys(o, H0, k)
+    def _head_keys(s, o, H0, k):
+        me = o.data
+        def g(x, y, z, cx, cz_, sx, sz): return math.exp(-((x - cx) ** 2) / (2 * sx * sx) - ((z - cz_) ** 2) / (2 * sz * sz))
         # shape keys: expressions
         o.shape_key_add(name='Basis')
         def sk(name, fn):
@@ -397,7 +416,7 @@ class Human:
                 for i in range(9):
                     a_ = math.radians(-70 + 140 * i / 8); zz = -0.12 * R + 0.1 * R * math.cos(math.radians(-70 + 140 * i / 8))
                     rr_ = math.sqrt(max(1e-8, R * R - zz * zz)); pts.append((c.x + rr_ * math.sin(a_), c.y - rr_ * math.cos(a_), c.z + zz, 1.0 - 0.55 * abs(i - 4.5) / 4.5))
-                lash = ck.tube(C, pts, 0.0011 * k, _lash_mat(), s.name + '_lash'); lash.data.bevel_resolution = 2
+                lash = ck.tube(C, pts, 0.0011 * k * STYLE['lash'], _lash_mat(), s.name + '_lash'); lash.data.bevel_resolution = 2
                 vl.update(); mw = lash.matrix_world.copy(); lash.parent = lid; vl.update(); lash.matrix_world = mw
             s.eyeballs.append(piv); s.lids.append(lpiv)
             # brow hair
@@ -409,13 +428,94 @@ class Human:
             else:
                 bw = ck.tube(C, [(ex - sx * 0.016 * k, sy - 0.0045 * k, ez + 0.017 * k), (ex, sy - 0.007 * k, ez + 0.022 * k), (ex + sx * 0.018 * k, sy - 0.0035 * k, ez + 0.018 * k)], 0.0026 * k, s.M['hair'], s.name + '_brow')
             bw.data.bevel_resolution = 2; s._bonepart(bw, 'head')
-        s.set_lids(1, 0.32)
+        s.set_lids(1, STYLE['lid'])
     def _ears(s, H0, k):
         for sx in (-1, 1):
-            e = ck.sphere(s.coll, (H0.x + sx * 0.073 * k, H0.y + 0.008 * k, H0.z + 0.112 * k), 0.012 * k, s.M['skin'], (0.45, 1.25, 2.2), name=s.name + '_ear', seg=24)
+            ek = STYLE['ear']; e = ck.sphere(s.coll, (H0.x + sx * (0.073 + 0.004 * (ek - 1)) * k, H0.y + 0.008 * k, H0.z + 0.112 * k), 0.012 * k * ek, s.M['skin'], (0.45, 1.25, 2.2), name=s.name + '_ear', seg=24)
             e.rotation_euler = (0, sx * math.radians(-12), math.radians(sx * 8)); s._bonepart(e, 'head')
-            rim = ck.torus(s.coll, (H0.x + sx * 0.0755 * k, H0.y + 0.009 * k, H0.z + 0.114 * k), 0.0175 * k, 0.0032 * k, s.M['skin'], rot=(0, math.pi / 2, 0), name=s.name + '_earrim')
+            rim = ck.torus(s.coll, (H0.x + sx * (0.0755 + 0.004 * (ek - 1)) * k, H0.y + 0.009 * k, H0.z + 0.114 * k), 0.0175 * k * ek, 0.0032 * k * ek, s.M['skin'], rot=(0, math.pi / 2, 0), name=s.name + '_earrim')
             rim.scale = (1.3, 0.8, 1.0); s._bonepart(rim, 'head')
+    def _hair_sdf(s, head, H0, k, style):
+        """v7 sculpted cartoon hair (reference study: Sprite Fright / Pixar / CGMeetup): a shell fitted to the real scalp
+        (signed distance from the head mesh) with a SMOOTH hairline, plus chunky sculpted locks combed along a flow field
+        (side part, bun, bald crown). Marching-cubes meshed in head space, rigid on the head bone."""
+        B = sdfbody; me = head.data
+        V = [v.co.copy() for v in me.vertices]; Fs = [tuple(p_.vertices) for p_ in me.polygons]
+        bvh = BVHTree.FromPolygons(V, Fs)
+        part = 0.022
+        def theta(P): return np.arctan2(np.abs(P[:, 0]), -P[:, 1])       # 0 front, pi/2 side, pi back
+        def hairline(P):
+            th = theta(P); ax_ = np.abs(P[:, 0])
+            front = (0.176 if s.age < 45 else 0.186) - 0.03 * (ax_ / 0.08) ** 2
+            side, back = 0.112, 0.045
+            t1 = np.clip(th / 1.25, 0, 1); t2 = np.clip((th - 1.25) / 1.3, 0, 1)
+            sm = lambda t: t * t * (3 - 2 * t)
+            return np.where(th < 1.25, front + (side - front) * sm(t1), side + (back - side) * sm(t2))
+        class HeadSD:
+            bones = 'head'
+            def sd(self_, P):
+                out = np.empty(len(P))
+                for i, p_ in enumerate(P):
+                    loc, nrm, _, dist = bvh.find_nearest(Vector(p_))
+                    if loc is None: out[i] = 1.0; continue
+                    out[i] = dist if (Vector(p_) - loc).dot(nrm) >= 0 else -dist
+                return out
+            def box(self_): return np.array((-0.13, -0.15, 0.0)), np.array((0.13, 0.15, 0.3))
+        class Shell:   # scalp shell: (head sdf - thickness) intersected with the hair region, smooth edges
+            bones = 'head'
+            def __init__(self_, th_top, th_side, crown=None):
+                self_.a, self_.b, self_.crown = th_top, th_side, crown; self_.cache = {}
+            def sd(self_, P):
+                key_ = (len(P), float(P[0, 0]), float(P[-1, 2]))
+                if key_ not in self_.cache:
+                    self_.cache.clear(); self_.cache[key_] = HeadSD().sd(P)
+                h_ = self_.cache[key_]
+                th = self_.b + (self_.a - self_.b) * np.clip((P[:, 2] - 0.12) / 0.08, 0, 1)
+                d = h_ - th
+                reg = hairline(P) - P[:, 2]                                    # < 0 inside the hair region
+                if self_.crown is not None: reg = np.maximum(reg, P[:, 2] - self_.crown - 0.02 * np.clip(P[:, 1] / 0.1, 0, 1))
+                kk = 0.006; hh = np.clip(0.5 - 0.5 * (reg - d) / kk, 0, 1)   # smooth max (intersection)
+                return reg * (1 - hh) + d * hh + kk * hh * (1 - hh)
+            def box(self_): return np.array((-0.13, -0.15, 0.0)), np.array((0.13, 0.15, 0.3))
+        crown = 0.152 if style == 'bald_crown' else None
+        prims = [Shell(0.012 if style != 'bald_crown' else 0.006, 0.006 if style != 'slick' else 0.004, crown)]
+        # locks: roots sampled on the scalp inside the region, each an elongated ellipsoid combed along the flow
+        rng = np.random.default_rng(abs(hash(s.name)) % 2 ** 31)
+        n_locks = {'side_part': 46, 'bun': 34, 'bald_crown': 22, 'slick': 26, 'bald': 0}.get(style, 36)
+        golden = math.pi * (3 - math.sqrt(5)); cands = []
+        for i in range(900):
+            zz = 1 - 2 * (i + 0.5) / 900; rr = math.sqrt(1 - zz * zz); a_ = golden * i
+            dvec = Vector((rr * math.cos(a_), rr * math.sin(a_), zz))
+            hit = bvh.ray_cast(Vector((0, 0.01, 0.125)), dvec)
+            if hit[0] is None: continue
+            P_ = np.array([tuple(hit[0])])
+            if hairline(P_)[0] - P_[0, 2] > -0.012: continue
+            if crown is not None and P_[0, 2] > crown - 0.01: continue
+            cands.append((hit[0], hit[1]))
+        rng.shuffle(cands)
+        for loc, nrm in cands[:n_locks]:
+            x, y, z = loc
+            if style == 'bun': flow = Vector((0, 1.0, -0.15))                                          # combed back toward the bun
+            elif style == 'slick': flow = Vector((0, 1.0, -0.3))
+            elif style == 'bald_crown': flow = Vector((0, 0.6, -1.0))
+            else:
+                side = 1 if x > part else -1
+                if y < -0.04 and z > 0.15: flow = Vector((-0.55, -0.45, -0.35))                          # fringe sweeps forward and across
+                else: flow = Vector((side * 0.9, 0.35 + 0.4 * max(0, y / 0.1), -0.55))
+            nrm = Vector(nrm).normalized(); tg = (flow - nrm * flow.dot(nrm)).normalized()
+            L = (0.05 + 0.025 * rng.random()) * (0.7 if style in ('slick', 'bald_crown') else 1.0)
+            wdt = 0.012 + 0.006 * rng.random(); thk = 0.0075 + 0.003 * rng.random()
+            c = Vector(loc) + nrm * (0.009 if style not in ('slick', 'bun') else 0.006) + tg * L * 0.42
+            bi = nrm.cross(tg).normalized()
+            axes = np.array([tuple(tg), tuple(bi), tuple(nrm)]).T
+            prims.append(B.Ell(tuple(c), (L / 2, wdt, thk), 'head', axes=axes))
+        if style == 'bun':
+            prims.append(B.Ell((0, 0.105, 0.17), (0.04, 0.034, 0.036), 'head'))
+            prims.append(B.Cap((-0.03, 0.1, 0.165), (0.03, 0.1, 0.165), 0.012, 0.012, 'head'))
+        o = B.build(s.name + '_hair', prims, k=0.005, h=0.0022, coll=s.coll, mat=toon_hair(s.hair_hex), scale=1.0, sigma=0.01, smooth=2)
+        for vg in list(o.vertex_groups): o.vertex_groups.remove(vg)
+        o.scale = (k, k, k); o.location = H0
+        s._bonepart(o, 'head'); s.hairmesh = o
     def _hair(s, head, H0, k, style):
         """Sculpted hair shell from the scalp: hairline varies by style; thickness/volume per region; side part ridge."""
         C = s.coll; me = head.data.copy(); o = bpy.data.objects.new(s.name + '_hair', me); C.objects.link(o); o.matrix_world = head.matrix_world.copy()
@@ -528,7 +628,7 @@ class Human:
     FPOSE = {'relaxed': (0.25, 0.35, 0.2), 'grip': (0.95, 1.1, 0.5), 'fist': (1.4, 1.5, 0.7), 'point': (0.05, 0.05, 0.3), 'open': (0.05, 0.08, 0.0), 'pinch': (0.55, 0.7, 0.6)}
     def fingers(s, frame, side, preset='relaxed', point_index=False):
         a, b, th = s.FPOSE[preset]
-        for f in (('thumb', 'index', 'middle', 'ring') if s.toon else FINGERS):
+        for f in (('thumb', 'index', 'middle', 'ring', 'pinky') if s.toon else FINGERS):
             if f == 'thumb': r1, r2 = th * 0.6, th * 0.8
             else:
                 r1, r2 = a, b

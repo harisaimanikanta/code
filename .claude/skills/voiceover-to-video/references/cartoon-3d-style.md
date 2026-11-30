@@ -35,15 +35,17 @@ fundamental requirement (lesson L069). It outranks any example, habit or older l
 
 | Feature | Style-sheet value (TOON) | Why |
 |---|---|---|
-| Proportions | head ×1.30 of the realistic head (about 6 heads tall), neck ×1.45 thicker and shorter | Appealing, readable at 9:16 |
+| Proportions | head ×1.28 of the realistic head (about 6 heads tall), slender neck, head set low on the collar | Appealing, readable at 9:16 |
+| Head (v7) | SDF sculpt (`sdfbody.head_prims`): cranium, face/jaw mass, apple cheeks, brow ridge, BIG bulb nose with bridge and wings, sculpted lips with a carved mouth line and tucked corners, defined chin, eye sockets | Reference study: the nose and brows carry the face |
+| Hair (v7) | `_hair_sdf`: shell fitted to the scalp (distance field) with a soft hairline + 20-46 combed locks (side part, bun, bald crown) | Sculpted clumps, never a cap |
 | Cranium | rounder and fuller (`cranium` 0.12, `crown` 0.12), face ×1.1 wider, lower face shortened 10 % | Features sit compact in the lower half |
 | Jaw | soft and rounded (`jaw` 1.42), not tapering to a point | Avoids the "egg" head |
-| Eyes | radius 0.0168 (×1.42), iris 60 % of the ball with a light inner ring and a dark limbal ring, wet clear coat, lash line on the upper lid | The acting lives in the eyes |
-| Brows | tapered, arched tubes ×1.7 thicker, expression keys ×1.7 | Carry emotion at a medium shot |
+| Eyes | radius 0.0215, iris 62 % of the ball, upper lid at 0.26 (covers the top of the iris), lash line ×1.8, wet clear coat | The acting lives in the eyes |
+| Brows | tapered, arched tubes ×2.6 thicker, expression keys ×1.7 | Carry emotion at a medium shot |
 | Nose | round button bulb plus a soft bridge (0.95) | Catches the key light, gives the face depth |
 | Mouth | sculpted lips plus a crisp lip-line crease, lip tint with a hard-edged mask | A soft colour blob reads as blur |
 | Cheeks | full apple cheeks, warm blush | Pixar-like appeal, a target for the subsurface glow |
-| Hands | real fingers (2 bones each), ×1.22 chunkier, palm ×1.12 | "Properly modelled hands and fingers" |
+| Hands | 5 tapered fingers with knuckles (2 bones each), squarish palm, thenar pad, wrist starting inside the cuff | Humans keep 5 fingers (reference study) |
 | Head mesh | 160×128 UV sphere before subdivision | Crisp lip and lid creases; at 96×64 they smear |
 | Clothing | garments are the silhouette (long coat, apron, suit); lapels, buttons, pockets, collars | Attractive, readable silhouettes |
 

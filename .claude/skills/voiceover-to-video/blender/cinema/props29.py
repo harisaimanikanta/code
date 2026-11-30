@@ -202,21 +202,23 @@ def instrument_cabinet(C, loc, rot_z, w=1.0, h=1.85, d=0.42, fill=True):
                     parts.append(kidney_dish(C, (x + 0.08, 0.0, z + 0.01), 0.0)); x += 0.2
     return group(C, 'cabinet', parts, loc, (0, 0, rot_z))
 
-def coil(C, loc, r=0.06, turns=3.0, tr=0.0028, mat=None, name='coil'):
+def coil(C, loc, r=0.06, turns=3.0, tr=0.0042, mat=None, name='coil'):
     """A coiled catheter lying flat (spiral)."""
     pts = []; x, y, z = loc
     for i in range(int(turns * 24) + 1):
         a = i / 24 * math.tau; rr = r * (1 - 0.18 * i / (turns * 24)); pts.append((x + math.cos(a) * rr, y + math.sin(a) * rr, z + tr * (1 + 0.6 * (i % 24 == 0))))
     return tube(C, pts, tr, mat or ck.m_rubber_catheter(), name)
 def scalpel(C, loc, rot_z=0.0):
-    x, y, z = loc; h = tube(C, [(0, 0, 0), (0.1, 0, 0)], 0.0045, ck.m_metal('#c0c4c8', 0.25), 'scalpelhandle'); h.data.bevel_resolution = 2
-    bl = ck.mesh_obj(C, 'blade', [(0.1, -0.001, 0.0), (0.135, 0.0, 0.0), (0.1, 0.006, 0.0)], [(0, 1, 2)], ck.m_chrome(0.05)); ck.solidify(bl, 0.0008, 0)
+    x, y, z = loc; h = tube(C, [(0, 0, 0), (0.11, 0, 0)], 0.0068, ck.m_metal('#c0c4c8', 0.25), 'scalpelhandle'); h.data.bevel_resolution = 3
+    bl = ck.mesh_obj(C, 'blade', [(0.108, -0.002, 0.0), (0.155, 0.0, 0.0), (0.112, 0.011, 0.0)], [(0, 1, 2)], ck.m_chrome(0.05)); ck.solidify(bl, 0.0012, 0)
     return group(C, 'scalpel', [h, bl], loc, (0, 0, rot_z))
-def syringe(C, loc, rot_z=0.0, length=0.12):
+def syringe(C, loc, rot_z=0.0, length=0.15):
     """Glass syringe (barrel, plunger, finger rings, needle) lying along X."""
     x, y, z = loc; g = ck.m_glass('#f6fbff'); mt = ck.m_chrome(0.15); parts = []
-    parts.append(lathe(C, [(0.0, 0.0), (0.009, 0.0), (0.009, length), (0.0, length)], g, (0, 0, 0), (0, math.pi / 2, 0), name='barrel'))
-    parts.append(lathe(C, [(0.0, -0.03), (0.006, -0.03), (0.006, length * 0.6), (0.0, length * 0.6)], ck.m_glass('#e8f0f4', 0.05), (0, 0, 0), (0, math.pi / 2, 0), name='plunger'))
+    parts.append(lathe(C, [(0.0, 0.0), (0.013, 0.0), (0.013, length), (0.0, length)], g, (0, 0, 0), (0, math.pi / 2, 0), name='barrel'))
+    parts.append(lathe(C, [(0.0, length * 0.45), (0.0115, length * 0.45), (0.0115, length * 0.95), (0.0, length * 0.95)], ck.m_glass('#bfe3ff', 0.05), (0, 0, 0), (0, math.pi / 2, 0), name='liquid'))
+    parts.append(lathe(C, [(0.0, -0.035), (0.0085, -0.035), (0.0085, length * 0.45), (0.0, length * 0.45)], ck.m_enamel('#e8e4da', 0.3), (0, 0, 0), (0, math.pi / 2, 0), name='plunger'))
+    parts.append(lathe(C, [(0.0, length * 0.43), (0.0118, length * 0.43), (0.0118, length * 0.46), (0.0, length * 0.46)], ck.m_enamel('#2f5fb0', 0.35), (0, 0, 0), (0, math.pi / 2, 0), name='plungertip'))
     for sx in (-1, 1): parts.append(torus(C, (0.002, sx * 0.016, 0), 0.008, 0.0016, mt, rot=(math.pi / 2, 0, 0), name='ring'))
     parts.append(tube(C, [(length, 0, 0), (length + 0.012, 0, 0)], 0.0025, mt, 'hub')); parts.append(tube(C, [(length + 0.012, 0, 0), (length + 0.05, 0, 0)], 0.0005, mt, 'needle'))
     return [group(C, 'syringe', parts, loc, (0, 0, rot_z))]

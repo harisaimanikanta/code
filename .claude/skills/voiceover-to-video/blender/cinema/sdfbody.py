@@ -42,16 +42,29 @@ def smin(a, b, k):
     if k <= 0: return np.minimum(a, b)
     h = np.clip(0.5 + 0.5 * (b - a) / k, 0, 1); return b * (1 - h) + a * h - k * h * (1 - h)
 
+def smax(a, b, k):
+    if k <= 0: return np.maximum(a, b)
+    h = np.clip(0.5 - 0.5 * (b - a) / k, 0, 1); return b * (1 - h) + a * h + k * h * (1 - h)
+
 def field(prims, P, k):
+    """Smooth union in order; a prim may carry its own blend radius (.k) and may carve (.neg = True -> smooth subtraction)."""
     d = prims[0].sd(P)
-    for p in prims[1:]: d = smin(d, p.sd(P), k)
+    for p in prims[1:]:
+        kk = getattr(p, 'k', k)
+        d = smax(d, -p.sd(P), kk) if getattr(p, 'neg', False) else smin(d, p.sd(P), kk)
     return d
+
+def K(prim, k=None, neg=False):
+    """Tag a primitive with its own blend radius and/or as a carving (subtractive) shape."""
+    if k is not None: prim.k = k
+    prim.neg = neg; return prim
 
 def build(name, prims, k=0.015, h=0.003, coll=None, mat=None, scale=1.0, sigma=0.012, smooth=2):
     """Mesh the smooth union of prims (rest/armature space, unscaled) and weight it to the prims' bones.
     Returns the Blender object (not yet parented)."""
     from skimage.measure import marching_cubes
-    lo = np.min([p.box()[0] for p in prims], axis=0) - 2 * h - k; hi = np.max([p.box()[1] for p in prims], axis=0) + 2 * h + k
+    pb = [p for p in prims if not getattr(p, 'neg', False)]
+    lo = np.min([p.box()[0] for p in pb], axis=0) - 2 * h - k; hi = np.max([p.box()[1] for p in pb], axis=0) + 2 * h + k
     n = np.ceil((hi - lo) / h).astype(int) + 1
     xs, ys, zs = [lo[i] + np.arange(n[i]) * h for i in range(3)]
     G = np.stack(np.meshgrid(xs, ys, zs, indexing='ij'), -1).reshape(-1, 3)
@@ -59,10 +72,11 @@ def build(name, prims, k=0.015, h=0.003, coll=None, mat=None, scale=1.0, sigma=0
     V, Fc, _, _ = marching_cubes(vol, 0.0, spacing=(h, h, h), gradient_direction='ascent')
     V = V + lo
     # bone weights from distance to each primitive (soft-min style), so a joint blends between its two segments
-    D = np.stack([p.sd(V) for p in prims], 1); dmin = D.min(1, keepdims=True)
+    prims_w = [p for p in prims if not getattr(p, 'neg', False)]
+    D = np.stack([p.sd(V) for p in prims_w], 1); dmin = D.min(1, keepdims=True)
     W = np.exp(-(D - dmin) / sigma)
     bw = {}
-    for j, p in enumerate(prims):
+    for j, p in enumerate(prims_w):
         items = p.bones.items() if isinstance(p.bones, dict) else [(p.bones, 1.0)]
         for b, f in items: bw[b] = bw.get(b, 0) + W[:, j] * f
     tot = sum(bw.values())
@@ -88,25 +102,58 @@ def hand_frame(wr, kn, sd):
     return d, w, nrm
 
 def finger_specs(wr, kn, sd):
-    """(name, base, dir, len1, len2, radius) for the stylized hand; shared by the rig (bones) and the mesh."""
+    """(name, base, dir, len1, len2, radius) for the stylized 5-finger hand; shared by the rig (bones) and the mesh.
+    Reference study (Pixar / Sprite Fright / CGMeetup humans): humans keep 5 long tapering fingers with knuckles;
+    the hand reads LARGE (about the face height), slender rather than chunky."""
     sx = 1 if sd == 'L' else -1
     wr, kn = np.array(wr, float), np.array(kn, float); d, w, nrm = hand_frame(wr, kn, sd)
     out = []
-    for name, off, fan, ln in (('index', -0.0215, -0.13, 0.96), ('middle', 0.0, 0.0, 1.05), ('ring', 0.0215, 0.13, 0.93)):
-        base = kn - d * 0.004 + w * off; dr = _n(d + w * fan)
-        out.append((name, base, dr, 0.039 * ln, 0.033 * ln, 0.0103))
-    tb = wr + d * 0.03 + w * -0.03 + np.array((-sx * 0.008, 0, 0))
-    td = _n(np.array((-sx * 0.25, -0.65, -0.72)))
-    out.append(('thumb', tb, td, 0.034, 0.03, 0.0118))
+    for name, off, fan, ln, r in (('index', -0.029, -0.1, 1.0, 0.0084), ('middle', -0.0097, -0.025, 1.1, 0.0086),
+                                  ('ring', 0.0097, 0.055, 1.03, 0.0082), ('pinky', 0.028, 0.14, 0.82, 0.0074)):
+        base = kn + d * 0.004 + w * off - d * abs(off) * 0.35; dr = _n(d + w * fan)
+        out.append((name, base, dr, 0.042 * ln, 0.038 * ln, r))
+    tb = wr + d * 0.026 + w * -0.028 + np.array((-sx * 0.009, 0, 0))
+    td = _n(np.array((-sx * 0.3, -0.62, -0.72)))
+    out.append(('thumb', tb, td, 0.036, 0.032, 0.0098))
     return out
 
 def hand_prims(wr, kn, sd):
     wr, kn = np.array(wr, float), np.array(kn, float); d, w, nrm = hand_frame(wr, kn, sd)
-    hb, fb = 'hand.' + sd, 'forearm.' + sd
-    P = [Cap(wr - d * 0.055, wr + d * 0.01, 0.0215, 0.0235, {fb: 1.0}),
-         Ell(wr + d * 0.047, (0.047, 0.042, 0.0205), hb, axes=np.stack([d, w, nrm], 1)),
-         Ell(wr + d * 0.028 + w * -0.024, (0.03, 0.019, 0.019), {hb: 0.7, 'thumb1.' + sd: 0.3}, axes=np.stack([d, w, nrm], 1))]
+    hb, fb = 'hand.' + sd, 'forearm.' + sd; ax = np.stack([d, w, nrm], 1)
+    P = [Cap(wr - d * 0.055, wr + d * 0.012, 0.0205, 0.0215, {fb: 1.0}),
+         Ell(wr + d * 0.052, (0.048, 0.042, 0.018), hb, axes=ax),                                     # palm
+         Ell(wr + d * 0.078, (0.022, 0.04, 0.016), hb, axes=ax),                                      # knuckle line (squarer palm)
+         Ell(wr + d * 0.03 + w * -0.022, (0.028, 0.017, 0.016), {hb: 0.6, 'thumb1.' + sd: 0.4}, axes=ax)]   # thenar pad
     for name, base, dr, l1, l2, r in finger_specs(wr, kn, sd):
-        P.append(Cap(base, base + dr * l1, r, r * 0.95, name + '1.' + sd))
-        P.append(Cap(base + dr * l1, base + dr * (l1 + l2), r * 0.95, r * 0.9, name + '2.' + sd))
+        P.append(Ell(base, (r * 1.25, r * 1.2, r * 1.15), name + '1.' + sd, axes=ax))                 # knuckle
+        P.append(Cap(base, base + dr * l1, r, r * 0.93, name + '1.' + sd))
+        P.append(Ell(base + dr * l1, (r * 0.97, r * 0.97, r * 0.97), {name + '1.' + sd: 0.5, name + '2.' + sd: 0.5}))   # middle joint (soft)
+        P.append(Cap(base + dr * l1, base + dr * (l1 + l2), r * 0.93, r * 0.8, name + '2.' + sd))
+    return P
+
+
+# ------------------------------------------------------------------ sculpted cartoon head (head-local units: chin-level origin, face -Y)
+def head_prims(fem=False, age=30, eye_x=0.035, eye_z=0.12, nose=1.0, mouth_w=1.0):
+    """Big readable masses first (cranium, face, jaw, cheeks), then features with tight blends: brow ridge, bulb nose with
+    bridge and wings, sculpted lips with a carved mouth line, chin. Proportions from the reference study (Pixar,
+    Sprite Fright, CGMeetup humans): the nose is the most prominent form, the mouth is wide, the chin is defined."""
+    f = 0.93 if fem else 1.0; H = 'head'
+    P = [Ell((0, 0.014, 0.148), (0.09 * f, 0.104 * f, 0.103), H),                               # cranium
+         K(Ell((0, -0.022, 0.085), (0.074 * f, 0.078, 0.078), H), 0.03),                         # face / jaw mass
+         K(Ell((0, -0.05, 0.03), (0.046 * f, 0.042, 0.032), H), 0.025)]                          # jaw / chin block
+    for sx in (-1, 1):
+        P.append(K(Ell((sx * 0.042 * f, -0.064, 0.088), (0.03, 0.026, 0.026), H), 0.018))      # cheeks (apples)
+        P.append(K(Cap((sx * 0.012, -0.088, 0.142), (sx * 0.05 * f, -0.078, 0.145), 0.011, 0.008, H), 0.012))   # brow ridge
+    P.append(K(Ell((0, -0.074, 0.02), (0.026, 0.02, 0.018), H), 0.014))                        # chin
+    n = nose
+    P.append(K(Cap((0, -0.092, 0.128), (0, -0.104 - 0.006 * n, 0.094), 0.0075 * n, 0.0105 * n, H), 0.008))   # nose bridge
+    P.append(K(Ell((0, -0.112 - 0.008 * (n - 1), 0.084), (0.0175 * n, 0.016 * n, 0.0155 * n), H), 0.008))   # nose bulb
+    for sx in (-1, 1): P.append(K(Ell((sx * 0.0135 * n, -0.1, 0.078), (0.009 * n, 0.009, 0.0075), H), 0.006))   # nostril wings
+    mw = mouth_w
+    P.append(K(Cap((-0.021 * mw, -0.09, 0.061), (0.021 * mw, -0.09, 0.061), 0.006, 0.006, H), 0.01))    # upper lip
+    P.append(K(Cap((-0.018 * mw, -0.087, 0.047), (0.018 * mw, -0.087, 0.047), 0.0068, 0.0068, H), 0.01))  # lower lip
+    P.append(K(Cap((-0.024 * mw, -0.0955, 0.0545), (0.024 * mw, -0.0955, 0.0545), 0.0022, 0.0022, H), 0.003, neg=True))   # mouth line
+    for sx in (-1, 1):
+        P.append(K(Ell((sx * 0.026 * mw, -0.092, 0.054), (0.004, 0.006, 0.006), H), 0.004, neg=True))   # mouth corners
+        P.append(K(Ell((sx * eye_x, -0.099, eye_z), (0.02, 0.013, 0.014), H), 0.01, neg=True))            # eye sockets
     return P

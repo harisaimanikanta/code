@@ -1195,5 +1195,22 @@
   "fix": "Default ENGINE=CYCLES, EEVEE only with a GPU; check the ANCHORS log line lists names for every set; reference objects through stable handles (A.cath[2])",
   "rule": "After --anchors, every set must print a non-empty anchor list; preview gfx over the stills contact sheet before the full render",
   "where": "render_all.sh, film.py"
+ },
+ {
+  "id": "L073",
+  "date": "2026-11-30",
+  "last_seen": "2026-11-30",
+  "area": "character",
+  "source": "user",
+  "title": "Characters must match premium 3D cartoon references: sculpted faces, real hands, sculpted hair, props that read",
+  "symptom": "User: camera, lighting and environments are good; the characters (faces, hand shapes) and the objects around them are what is lacking; study many 3D cartoon channels",
+  "cause": "Faces were a deformed sphere with subtle displacements (button nose, blurred lips, small sleepy eyes), hair was a cap shell, hands chunky 4-finger mittens, sleeves puffed at the shoulder, coat read as a dress, hero props thin",
+  "fix": "Study of 354 videos (Pixar, Blender Studio Sprite Fright, CGMeetup/ESMA, Zack D. Films, kids 3D series) -> references/character-reference-study.md. SDF-sculpted head (head_prims: cranium, face/jaw, cheeks, brow ridge, bulb nose, lips + carved mouth line, chin, sockets), bigger eyes (r 0.0215) with lids at 0.26 and thick lash, brows x2.6, SDF hair locks combed on a scalp shell, 5-finger tapered hands with knuckles, torso yoke owns the shoulder line, open coat front, chunkier hero props (catheter 8 mm, syringe with coloured plunger, scalpel)",
+  "rule": "Before any production: run scripts/study_refs.sh if the style is in question; character look-dev must show big readable nose, wide sculpted mouth, eyes with lids and catchlights, chunky brows, locks in the hair, 5 fingers that start inside the cuff, no shoulder puff, coat open at the front.",
+  "check": null,
+  "status": "enforced",
+  "hits": 1,
+  "history": [],
+  "where": "sdfbody.py, human.py (_sculpt_head_sdf, _hair_sdf, _grow_body_sdf), props29.py, references/character-reference-study.md"
  }
 ]

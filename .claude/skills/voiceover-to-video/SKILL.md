@@ -25,6 +25,9 @@ brackets, tracked to 3D anchors exported by `film.py --anchors`. Spec them in th
 under the captions. Preview the graphics over the stills contact sheet before the full render.
 **Never:** photoreal humans or skin, live-action looks, Minecraft or voxel worlds, low-poly primitives, flat 2D or cel/outline
 shading, a cheap plastic-toy look, oversized body parts, or mixed styles in one film.
+**Characters (L073):** read `references/character-reference-study.md` (study of 354 Pixar / Blender Studio / CGMeetup / Zack D.
+videos: big bulb noses, chunky brows, lidded eyes, sculpted hair locks, 5-finger hands, open coats, chunky hero props);
+`scripts/study_refs.sh` repeats the study.
 **Read `references/cartoon-3d-style.md` before every production** (style sheet, skin shader, lighting rig, consistency gate).
 In Blender the kit already defaults to it: `human.STYLE = TOON` (`set_style('realistic')` is for anatomy references only and never
 shares a frame with toon characters). Run `python3 ${CLAUDE_SKILL_DIR}/scripts/toon_lookdev.py --out <dir>` (portrait/medium/full

@@ -276,7 +276,7 @@ def m_leather(color='#4a2a18', rough=0.45):
     b.inputs['Coat Weight'].default_value = 0.15
     return m
 @cached
-def m_rubber_catheter(color='#9a4a1c', rough=0.22):
+def m_rubber_catheter(color='#c8641e', rough=0.22):
     """1920s varnished rubber ureteral catheter: amber-brown, translucent-ish (SSS), glossy varnish coat, faint banding."""
     m, n, b = _base('catheter', color, rough)
     b.inputs['Subsurface Weight'].default_value = 0.5; b.inputs['Subsurface Radius'].default_value = (1.0, 0.45, 0.2); b.inputs['Subsurface Scale'].default_value = 0.004

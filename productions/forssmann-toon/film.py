@@ -194,7 +194,7 @@ def set_or():
     towel = box(C, tuple(TR + Vector((0.12, 0.05, 0.89))), (0.4, 0.34, 0.012), ck.m_fabric('#f2f0e8', 0.9, 240.0), 0.004, name='towel'); ck.subsurf(towel, 2); P._wrinkle(towel, 0.004)
     tray = P.enamel_tray(C, tuple(TR + Vector((-0.17, -0.06, 0.885))), 0.32, 0.24, 0.1)
     coilo = P.coil(C, tuple(TR + Vector((-0.17, -0.06, 0.895))), 0.065, 3.2, 0.0028)
-    lead = tube(C, [tuple(TR + Vector((-0.1, -0.12, 0.898))), tuple(TR + Vector((0.0, -0.17, 0.9))), tuple(TR + Vector((0.14, -0.19, 0.9)))], 0.0028, ck.m_rubber_catheter(), 'catheter_lead')
+    lead = tube(C, [tuple(TR + Vector((-0.1, -0.12, 0.898))), tuple(TR + Vector((0.0, -0.17, 0.9))), tuple(TR + Vector((0.14, -0.19, 0.9)))], 0.0042, ck.m_rubber_catheter(), 'catheter_lead')
     sc_ = P.scalpel(C, tuple(TR + Vector((-0.05, 0.16, 0.89))), 0.3); sy_ = P.syringe(C, tuple(TR + Vector((-0.27, 0.15, 0.897))), -0.2)[0]
     P.kidney_dish(C, tuple(TR + Vector((0.24, -0.14, 0.887))), 0.4, 0.8)
     # hook 1A: the catheter end slides forward (fed by an unseen hand)
@@ -257,7 +257,7 @@ def set_or():
     fo.emote(F(28.4), 'focused'); fo.emote(F(30.5), 'determined')
     # 7A: the catheter enters his elbow; he looks at it, then toward his chest
     sc.frame_set(F(41)); bpy.context.view_layer.update(); el = fo.bone_world('forearm.L', 0.06) + Vector((0, 0, 0.035))
-    cath = tube(C, [tuple(el), tuple(el + Vector((0.03, -0.06, -0.01))), tuple(el + Vector((0.12, -0.12, -0.02))), tuple(TR + Vector((-0.1, -0.12, 0.898)))], 0.0028, ck.m_rubber_catheter(), 'cath_arm')
+    cath = tube(C, [tuple(el), tuple(el + Vector((0.03, -0.06, -0.01))), tuple(el + Vector((0.12, -0.12, -0.02))), tuple(TR + Vector((-0.1, -0.12, 0.898)))], 0.0042, ck.m_rubber_catheter(), 'cath_arm')
     tape = box(C, tuple(el + Vector((0.0, 0.0, 0.005))), (0.05, 0.03, 0.004), ck.m_fabric('#eeeae0', 0.9), 0.002, name='tape')
     for o in (cath, tape): key_vis(o, 0, False); key_vis(o, F(40.0), True)
     fo.hand('R', F(40.0), tuple(el + Vector((0.11, -0.12, 0.0))), 1.0); fo.fingers(F(40.0), 'R', 'pinch')
