@@ -1212,5 +1212,11 @@
   "hits": 1,
   "history": [],
   "where": "sdfbody.py, human.py (_sculpt_head_sdf, _hair_sdf, _grow_body_sdf), props29.py, references/character-reference-study.md"
+ },
+ {
+  "id": "L074",
+  "source": "user",
+  "date": "2026-12-01",
+  "lesson": "v7 was too bright (exposure lift + Standard transform clipped white coats/walls) and hands were long thin splayed fingers the same pale colour as the coats. Use AgX + Medium High Contrast with no lift; warmer, deeper cartoon skin so hands/faces separate from white clothing; give the nurse a coloured uniform; cartoon hands = broad thick palm, short plump fingers held together, natural rest curl (never a flat starfish). User does not want word captions on screen (post: CAPTIONS=0 default)."
  }
 ]

@@ -108,27 +108,30 @@ def finger_specs(wr, kn, sd):
     sx = 1 if sd == 'L' else -1
     wr, kn = np.array(wr, float), np.array(kn, float); d, w, nrm = hand_frame(wr, kn, sd)
     out = []
-    for name, off, fan, ln, r in (('index', -0.029, -0.1, 1.0, 0.0084), ('middle', -0.0097, -0.025, 1.1, 0.0086),
-                                  ('ring', 0.0097, 0.055, 1.03, 0.0082), ('pinky', 0.028, 0.14, 0.82, 0.0074)):
-        base = kn + d * 0.004 + w * off - d * abs(off) * 0.35; dr = _n(d + w * fan)
-        out.append((name, base, dr, 0.042 * ln, 0.038 * ln, r))
-    tb = wr + d * 0.026 + w * -0.028 + np.array((-sx * 0.009, 0, 0))
+    # v8 (user: "hands are still not good"): feature-animation cartoon hand = broad, soft palm; SHORT PLUMP fingers that sit
+    # together (tiny fan), tapering to rounded tips; a thick thumb. Long thin splayed fingers read as a rake / starfish.
+    for name, off, fan, ln, r in (('index', -0.0255, -0.035, 0.96, 0.0112), ('middle', -0.0085, -0.008, 1.04, 0.0116),
+                                  ('ring', 0.0085, 0.02, 0.98, 0.011), ('pinky', 0.0245, 0.05, 0.8, 0.0098)):
+        base = kn + d * 0.002 + w * off - d * abs(off) * 0.4; dr = _n(d + w * fan)
+        out.append((name, base, dr, 0.031 * ln, 0.028 * ln, r))
+    tb = wr + d * 0.03 + w * -0.03 + np.array((-sx * 0.01, 0, 0))
     td = _n(np.array((-sx * 0.3, -0.62, -0.72)))
-    out.append(('thumb', tb, td, 0.036, 0.032, 0.0098))
+    out.append(('thumb', tb, td, 0.03, 0.026, 0.0122))
     return out
 
 def hand_prims(wr, kn, sd):
     wr, kn = np.array(wr, float), np.array(kn, float); d, w, nrm = hand_frame(wr, kn, sd)
     hb, fb = 'hand.' + sd, 'forearm.' + sd; ax = np.stack([d, w, nrm], 1)
-    P = [Cap(wr - d * 0.055, wr + d * 0.012, 0.0205, 0.0215, {fb: 1.0}),
-         Ell(wr + d * 0.052, (0.048, 0.042, 0.018), hb, axes=ax),                                     # palm
-         Ell(wr + d * 0.078, (0.022, 0.04, 0.016), hb, axes=ax),                                      # knuckle line (squarer palm)
-         Ell(wr + d * 0.03 + w * -0.022, (0.028, 0.017, 0.016), {hb: 0.6, 'thumb1.' + sd: 0.4}, axes=ax)]   # thenar pad
+    P = [Cap(wr - d * 0.055, wr + d * 0.012, 0.0215, 0.0235, {fb: 1.0}),
+         Ell(wr + d * 0.05, (0.05, 0.046, 0.024), hb, axes=ax),                                       # palm (broad, soft, thick)
+         Ell(wr + d * 0.074, (0.024, 0.044, 0.02), hb, axes=ax),                                      # knuckle line (squarer palm)
+         Ell(wr + d * 0.03 + w * -0.026, (0.03, 0.02, 0.02), {hb: 0.6, 'thumb1.' + sd: 0.4}, axes=ax),   # thenar pad
+         Ell(wr + d * 0.034 + w * 0.026, (0.026, 0.016, 0.018), hb, axes=ax)]                        # heel of the hand (pinky side)
     for name, base, dr, l1, l2, r in finger_specs(wr, kn, sd):
-        P.append(Ell(base, (r * 1.25, r * 1.2, r * 1.15), name + '1.' + sd, axes=ax))                 # knuckle
-        P.append(Cap(base, base + dr * l1, r, r * 0.93, name + '1.' + sd))
-        P.append(Ell(base + dr * l1, (r * 0.97, r * 0.97, r * 0.97), {name + '1.' + sd: 0.5, name + '2.' + sd: 0.5}))   # middle joint (soft)
-        P.append(Cap(base + dr * l1, base + dr * (l1 + l2), r * 0.93, r * 0.8, name + '2.' + sd))
+        P.append(Ell(base, (r * 1.15, r * 1.1, r * 1.1), name + '1.' + sd, axes=ax))                  # knuckle
+        P.append(Cap(base, base + dr * l1, r, r * 0.96, name + '1.' + sd))
+        P.append(Ell(base + dr * l1, (r * 0.98, r * 0.98, r * 0.98), {name + '1.' + sd: 0.5, name + '2.' + sd: 0.5}))   # middle joint (soft)
+        P.append(Cap(base + dr * l1, base + dr * (l1 + l2), r * 0.96, r * 0.86, name + '2.' + sd))   # plump, rounded tip
     return P
 
 

@@ -104,11 +104,12 @@ if __name__ == '__main__':
     joined = os.path.join(HERE, 'joined.mp4'); run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', lst, '-c', 'copy', joined])
     captions(); bed = os.path.join(HERE, 'bed.wav'); soundbed(bed)
     out = os.path.join(HERE, 'final.mp4')
+    CAPTIONS = os.environ.get('CAPTIONS', '0') == '1'   # v8: user asked to remove the on-screen word captions
     # v7: NO added film grain (it read as noise/grain to the viewer); explainer graphics layer composited before captions
     sys.path.insert(0, os.path.join(os.environ.get('V2V_SCRIPTS', os.path.join(HERE, '..', '..', '.claude', 'skills', 'voiceover-to-video', 'scripts'))))
     import gfx, gfx_spec
     glist = gfx.render(gfx_spec.EVENTS, os.path.join(HERE, 'anchors'), os.path.join(HERE, 'gfx'), FPS, D)
-    vf = "scale=1080:1920:flags=lanczos,unsharp=5:5:0.3:5:5:0.0[base];[3:v]format=rgba,fps=" + str(FPS) + "[g];[base][g]overlay=0:0:shortest=1,ass=" + os.path.join(HERE, "subs.ass") + ",format=yuv420p"
+    vf = "scale=1080:1920:flags=lanczos,unsharp=5:5:0.3:5:5:0.0[base];[3:v]format=rgba,fps=" + str(FPS) + "[g];[base][g]overlay=0:0:shortest=1" + (",ass=" + os.path.join(HERE, "subs.ass") if CAPTIONS else "") + ",format=yuv420p"
     af = "[1:a]aformat=sample_rates=48000:channel_layouts=stereo,asplit=2[vo][sc];[2:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=-17dB[bd];" \
          "[bd][sc]sidechaincompress=threshold=0.04:ratio=3:attack=30:release=500[bdd];[vo][bdd]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]"
     run(['ffmpeg', '-v', 'error', '-y', '-i', joined, '-i', os.path.join(HERE, 'voice.mp3'), '-i', bed, '-f', 'concat', '-safe', '0', '-i', glist, '-filter_complex', af + ';[0:v]' + vf + '[v]', '-map', '[v]', '-map', '[a]',

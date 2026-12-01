@@ -161,10 +161,10 @@ def set_anatomy():
 
 # ====================================================================== shared characters
 def forssmann(loc=(0, 0, 0), rot=0.0, outfit='doctor', old=False, name='forssmann'):
-    if old: return human.Human(C, name, outfit, height=1.78, skin='#d6a48a', hair='#a8a6a0', hair_style='side_part', glasses=True, age=52, eyes='#4a5a6a', loc=loc, rot=rot)
-    return human.Human(C, name, outfit, height=1.78, skin='#dcab8f', hair='#1d130d', hair_style='side_part', age=25, eyes='#4a5a6a', loc=loc, rot=rot)
+    if old: return human.Human(C, name, outfit, height=1.78, skin='#c48766', hair='#a8a6a0', hair_style='side_part', glasses=True, age=52, eyes='#4a5a6a', loc=loc, rot=rot)
+    return human.Human(C, name, outfit, height=1.78, skin='#cc8c68', hair='#1d130d', hair_style='side_part', age=25, eyes='#4a5a6a', loc=loc, rot=rot)
 def nurse(loc=(0, 0, 0), rot=0.0):
-    n = human.Human(C, 'nurse', 'nurse', height=1.64, female=True, skin='#e2b69c', hair='#4a2e1c', hair_style='bun', eyes='#5a4a3a', loc=loc, rot=rot)
+    n = human.Human(C, 'nurse', 'nurse', height=1.64, female=True, skin='#d49a78', hair='#4a2e1c', hair_style='bun', eyes='#5a4a3a', loc=loc, rot=rot)
     cap = lathe(C, [(0.0, 0.0), (0.085, 0.0), (0.09, 0.03), (0.075, 0.07), (0.0, 0.075)], ck.m_fabric('#fbfaf6', 0.8, 300.0), tuple(n.head_world() + Vector((0, 0.03, 0.06))), name='nursecap')
     cap.rotation_euler = (math.radians(-20), 0, 0); n._bonepart(cap, 'head'); return n
 
@@ -329,8 +329,8 @@ def set_ward():
     box(C, tuple(E0 + Vector((0, 0.0, 0.83))), (1.0, 0.08, 0.04), em, 0.008)
     chart_light = spot(C, tuple(E0 + Vector((1.2, -1.2, 2.4))), tuple(E0 + Vector((0, 0, 1.45))), '#ffe8c8', 0, 30, 0.5, 0.2, 'chart_light')
     light_cut(chart_light, *T('2B'), 220, 0)
-    d1 = human.Human(C, 'docA', 'doctor', height=1.76, skin='#d8a68c', hair='#8a8680', hair_style='bald_crown', moustache=True, glasses=True, age=58, loc=(4.55, 0.25, 0), rot=face((4.55, 0.25), (4.95, 1.0)))
-    d2 = human.Human(C, 'docB', 'doctor', height=1.8, skin='#d2a088', hair='#3a3430', hair_style='side_part', moustache=True, age=50, loc=(5.55, 0.2, 0), rot=face((5.55, 0.2), (5.05, 1.0)))
+    d1 = human.Human(C, 'docA', 'doctor', height=1.76, skin='#c88a6a', hair='#8a8680', hair_style='bald_crown', moustache=True, glasses=True, age=58, loc=(4.55, 0.25, 0), rot=face((4.55, 0.25), (4.95, 1.0)))
+    d2 = human.Human(C, 'docB', 'doctor', height=1.8, skin='#c08264', hair='#3a3430', hair_style='side_part', moustache=True, age=50, loc=(5.55, 0.2, 0), rot=face((5.55, 0.2), (5.05, 1.0)))
     d1.emote(F(7.0), 'stern'); d2.emote(F(7.0), 'stern'); d1.blinks(6.5, 10.4); d2.blinks(6.5, 10.4, 2.6)
     t_heart = wt('heart', 8.5) or 8.83; t_death = wt('death', 9.0) or 9.62
     pointer = tube(C, [(0, 0, 0), (0.0, 0.62, 0.0)], 0.005, ck.m_wood('#2a1a0e', '#100804', 3), 'pointer')
@@ -366,7 +366,7 @@ def set_office():
     for b in range(3): box(C, (0.3, 0.9 + b * 0.02, 0.8 + b * 0.006), (0.21, 0.29, 0.004), ck.m_paper(), 0.0, name='papers')
     P.books(C, (-0.75, 0.75, 0.77), 1.4, 0.25, (0.2, 0.26), 0.16)
     ink = lathe(C, [(0.0, 0.0), (0.03, 0.0), (0.032, 0.04), (0.012, 0.05), (0.0, 0.05)], ck.m_glass('#1a1a2a', 0.05), (0.55, 0.8, 0.77), name='inkwell')
-    chief = human.Human(C, 'chief', 'doctor', height=1.75, skin='#d4a088', hair='#a6a29a', hair_style='side_part', glasses=True, moustache=True, age=62, loc=(0.0, 1.55, 0.0), rot=0.0)
+    chief = human.Human(C, 'chief', 'doctor', height=1.75, skin='#c48466', hair='#a6a29a', hair_style='side_part', glasses=True, moustache=True, age=62, loc=(0.0, 1.55, 0.0), rot=0.0)
     chief.sit(1); chief.place(1, (0.0, 1.62, -0.44), 0.0)
     chief.hand('R', 1, (0.15, 0.95, 0.85), 1.0); chief.hand('L', 1, (-0.25, 0.95, 0.83), 1.0); chief.emote(1, 'neutral'); chief.blinks(10, 16)
     fo = forssmann((0.9, -2.9, 0), 0.0)
@@ -496,7 +496,7 @@ def set_berlin():
     P.frame_picture(C, (0, 2.85, 2.6), 0.0, 0.7, 0.9, m_image(tex('portrait.png'), 0.6, name='portrait'))
     lp, ll = P.bankers_lamp(C, (0.7, 0.9, 0.77), 0.0, 20)
     journal = plane(C, (0, 0, 0), (0.42, 0.3), m_image(tex('journal.png'), 0.75, name='journal'), name='journal'); ck.solidify(journal, 0.004)
-    sur = human.Human(C, 'surgeon', 'suit', height=1.76, build=1.12, skin='#d8a28a', hair='#6a5a4a', hair_style='bald_crown', moustache=True, age=54, loc=(-0.3, 2.15, 0), rot=face((-0.3, 2.15), (0.0, 0.8)))
+    sur = human.Human(C, 'surgeon', 'suit', height=1.76, build=1.12, skin='#c68668', hair='#6a5a4a', hair_style='bald_crown', moustache=True, age=54, loc=(-0.3, 2.15, 0), rot=face((-0.3, 2.15), (0.0, 0.8)))
     t_toss = 58.55
     hp = Vector((-0.25, 1.85, 1.22))
     sur.hand('R', F(56.85), tuple(hp), 1.0); sur.hand('L', F(56.85), tuple(hp + Vector((0.2, 0.02, 0.0))), 1.0)
@@ -619,8 +619,8 @@ def set_cathlab():
     xr = m_image(tex('xray_monitor.png'), 0.3, emit=1.6, name='mon')
     P.monitor_bank(C, (1.4, -0.4, 1.9), -0.6, [xr, xr], 2)
     glass = box(C, (3.9, 0.0, 1.6), (0.05, 4.0, 1.4), ck.m_glass('#e8f0e8'), 0.0, name='leadglass')
-    d1 = human.Human(C, 'scrubA', 'scrubs', height=1.78, skin='#c89878', hair='#2a1a10', hair_style='side_part', loc=(0.7, -0.2, 0), rot=face((0.7, -0.2), (0.1, 0.0)))
-    d2 = human.Human(C, 'scrubB', 'scrubs', height=1.68, female=True, skin='#e0b49c', hair='#3a2416', hair_style='bun', loc=(-0.75, 0.6, 0), rot=face((-0.75, 0.6), (0.0, 0.3)))
+    d1 = human.Human(C, 'scrubA', 'scrubs', height=1.78, skin='#a87252', hair='#2a1a10', hair_style='side_part', loc=(0.7, -0.2, 0), rot=face((0.7, -0.2), (0.1, 0.0)))
+    d2 = human.Human(C, 'scrubB', 'scrubs', height=1.68, female=True, skin='#d09878', hair='#3a2416', hair_style='bun', loc=(-0.75, 0.6, 0), rot=face((-0.75, 0.6), (0.0, 0.3)))
     for d in (d1, d2):
         cap = sphere(C, tuple(d.head_world() + Vector((0, 0.02, 0.06))), 0.11, ck.m_fabric('#4a76a8', 0.8, 300), (1, 1.05, 0.72), name='cap'); d._bonepart(cap, 'head')
         mask = sphere(C, tuple(d.head_world() + Vector((0, -0.07, -0.05))), 0.07, ck.m_fabric('#8ab4d8', 0.8, 400), (1.05, 0.45, 0.8), name='mask'); d._bonepart(mask, 'head')
@@ -641,15 +641,20 @@ for _cd in bpy.data.cameras:
 # v7 daylight outside the windows (black windows read as night/gloom) and a gentle per-set lift so every shot reads clearly
 DAY = {'ward': ('#b9cde4', 1.6), 'office': ('#b9cde4', 1.3), 'corridor': ('#b9cde4', 1.4), 'or': ('#c4d4e6', 1.3), 'town': ('#9fb4cc', 1.0), 'xray': None}
 if DAY.get(SET):
-    _bg = sc.world.node_tree.nodes.get('Background'); _bg.inputs['Color'].default_value = (*hexc(DAY[SET][0]), 1); _bg.inputs['Strength'].default_value = DAY[SET][1]
+    _bg = sc.world.node_tree.nodes.get('Background'); _bg.inputs['Color'].default_value = (*hexc(DAY[SET][0]), 1); _bg.inputs['Strength'].default_value = DAY[SET][1] * 0.6
 # camera-mounted soft fill (an on-camera soft box), live only during its own shot: lifts faces evenly in every set
-CAMFILL = {'corridor': 260, 'town': 220, 'amphi': 500, 'nobel': 220, 'berlin': 180, 'xray': 140, 'office': 140, 'ward': 160, 'or': 80}.get(SET, 0)
+CAMFILL = {'corridor': 130, 'town': 110, 'amphi': 250, 'nobel': 110, 'berlin': 90, 'xray': 70, 'office': 70, 'ward': 80, 'or': 40}.get(SET, 0)
 if CAMFILL:
     for _cam in [o for o in bpy.data.objects if o.type == 'CAMERA' and o.name.startswith('cam_') and o.name[4:] in SHOTS]:
         _ld = bpy.data.lights.new('camfill_' + _cam.name, 'AREA'); _ld.size = 1.2; _ld.color = hexc('#fff3e6'); _ld.use_shadow = True
         _lo = bpy.data.objects.new('camfill_' + _cam.name, _ld); C.objects.link(_lo); _lo.parent = _cam; _lo.location = (0.25, 0.35, 0.2)
         light_cut(_lo, *T(_cam.name[4:]), CAMFILL, 0.0)
-LIFT = {'ward': 0.6, 'office': 0.7, 'corridor': 0.5, 'xray': 0.4, 'amphi': 0.7, 'town': 0.6, 'berlin': 0.4, 'or': 0.3}.get(SET, 0.0)
+# v8 (user: "it is too bright, I can barely see"): the v7 lift + Standard transform clipped white coats/walls to flat white.
+# AgX keeps highlight shading; a contrast look restores depth; no lift; fills/daylight halved.
+sc.view_settings.view_transform = 'AgX'
+try: sc.view_settings.look = 'AgX - Medium High Contrast'
+except TypeError: sc.view_settings.look = 'Medium High Contrast'
+LIFT = float(os.environ.get('LIFT', '0')) + {'anatomy': 0.0, 'cathlab': 0.0}.get(SET, 0.0)
 if LIFT:
     _ad = sc.animation_data
     _fcs = [fc for fc in ck._fcurves(_ad.action) if fc.data_path == 'view_settings.exposure'] if _ad and _ad.action else []

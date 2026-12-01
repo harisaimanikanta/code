@@ -51,7 +51,7 @@ class Human:
     outfits: 'doctor' (long white coat, shirt+tie, trousers), 'suit', 'tails' (white tie), 'nurse' (1920s uniform + cap + apron),
              'scrubs' (modern blue gown + cap + mask), 'ghost' (nude translucent body for anatomy; material passed in)."""
     def __init__(s, coll, name, outfit='doctor', height=1.78, skin='#d9a587', hair='#1e140e', hair_style='side_part', eyes='#4a5a6a',
-                 glasses=False, moustache=False, age=25, coat='#f1efe6', suit='#2a2c33', tie='#5a1a22', female=False, ghost_mat=None, build=1.0, loc=(0, 0, 0), rot=0.0):
+                 glasses=False, moustache=False, age=25, coat='#e8e5db', suit='#2a2c33', tie='#5a1a22', female=False, ghost_mat=None, build=1.0, loc=(0, 0, 0), rot=0.0):
         s.name, s.coll, s.outfit, s.female, s.skin_hex, s.hair_hex = name, coll, outfit, female, skin, hair
         s.k = height / 1.78; s.build = build; s.age = age; s.toon = STYLE['name'] == 'toon'
         s.M = dict(skin=(toon_skin(skin) if STYLE['name'] == 'toon' else ck.m_skin(skin)), hair=ck.m_hair(hair), coat=ck.m_fabric(coat, 0.8, 340.0), shirt=ck.m_fabric('#f4f2ec', 0.7, 500.0),
@@ -169,7 +169,7 @@ class Human:
             s._ghost_head(m); return
         s._garment('neck', [s._chain(ch) for ch in neck], M['skin'], 2)
         long_coat = outfit in ('doctor',); dress = outfit == 'nurse'
-        top_m = {'doctor': M['coat'], 'suit': M['suit'], 'tails': M['suit'], 'nurse': ck.m_fabric('#f3f1ea', 0.8, 380.0), 'scrubs': ck.m_fabric('#4b6f9a', 0.85, 300.0)}[outfit]
+        top_m = {'doctor': M['coat'], 'suit': M['suit'], 'tails': M['suit'], 'nurse': ck.m_fabric('#7f9dc2', 0.85, 380.0), 'scrubs': ck.m_fabric('#4b6f9a', 0.85, 300.0)}[outfit]
         hem_z = {'doctor': 0.56, 'suit': 0.86, 'tails': 0.86, 'nurse': 0.36, 'scrubs': 0.62}[outfit]
         fem = 0.92 if s.female else 1.0
         trunk = [('neck', (0.066, 0.064), 'neck'), ((0, 0.012, 1.455), (0.105 * fem, 0.085), 'chest'), ((0, 0.008, 1.40), (0.155 * fem, 0.105), 'chest'), ('chest', (0.158 * fem, 0.112 if not s.female else 0.12), 'chest'),
@@ -211,7 +211,7 @@ class Human:
         chunky 4-finger hands that start INSIDE the cuff (never a gap at the wrist)."""
         B = sdfbody; M = s.M; C = s.coll; k = s.k; bd = s.build; fem = 0.9 if s.female else 1.0
         V = lambda j: np.array(J[j], float)
-        top_m = {'doctor': M['coat'], 'suit': M['suit'], 'tails': M['suit'], 'nurse': ck.m_fabric('#f3f1ea', 0.8, 380.0), 'scrubs': ck.m_fabric('#4b6f9a', 0.85, 300.0)}[outfit]
+        top_m = {'doctor': M['coat'], 'suit': M['suit'], 'tails': M['suit'], 'nurse': ck.m_fabric('#7f9dc2', 0.85, 380.0), 'scrubs': ck.m_fabric('#4b6f9a', 0.85, 300.0)}[outfit]
         hem_z = {'doctor': 0.55, 'suit': 0.86, 'tails': 0.86, 'nurse': 0.36, 'scrubs': 0.66}[outfit]
         long_ = outfit in ('doctor', 'nurse')
         # torso garment: rib cage, shoulder yoke, waist, hips (+ skirt/coat tails), front at y ~ -0.118 so lapels/buttons sit on it
@@ -625,7 +625,7 @@ class Human:
         s._held(t, 'location', frame, ramp); s._held(s.arm, 'pose.bones["forearm.%s"].constraints["IK"].influence' % side, frame, ramp)
         t.location = Vector(world_pos); t.keyframe_insert('location', frame=frame); c.influence = influence; c.keyframe_insert('influence', frame=frame)
         if pole is not None: p.location = Vector(pole); p.keyframe_insert('location', frame=frame)
-    FPOSE = {'relaxed': (0.25, 0.35, 0.2), 'grip': (0.95, 1.1, 0.5), 'fist': (1.4, 1.5, 0.7), 'point': (0.05, 0.05, 0.3), 'open': (0.05, 0.08, 0.0), 'pinch': (0.55, 0.7, 0.6)}
+    FPOSE = {'relaxed': (0.45, 0.6, 0.3), 'grip': (0.95, 1.1, 0.5), 'fist': (1.4, 1.5, 0.7), 'point': (0.05, 0.05, 0.3), 'open': (0.2, 0.28, 0.12), 'pinch': (0.55, 0.7, 0.6)}   # v8: natural rest curl, never a flat starfish
     def fingers(s, frame, side, preset='relaxed', point_index=False):
         a, b, th = s.FPOSE[preset]
         for f in (('thumb', 'index', 'middle', 'ring', 'pinky') if s.toon else FINGERS):
