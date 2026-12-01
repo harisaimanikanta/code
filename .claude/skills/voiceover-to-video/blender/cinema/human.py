@@ -74,10 +74,15 @@ class Human:
             if par: b.parent = eb[par]; b.use_connect = False
         if s.toon:   # stylized 4-finger hand (thumb + 3): bones follow the sculpted SDF hand exactly
             for sd in ('L', 'R'):
+                # v9: roll every hand/finger bone so local Z = BACK of the hand. Then -X curls a finger INTO the palm and +X on
+                # the hand bone lifts the wrist, identically on both sides (roll 0 bent right-hand fingers sideways/backwards).
+                _d, _w, _n = sdfbody.hand_frame(J['wrist.' + sd], J['knuck.' + sd], sd); back = Vector(tuple(_n)) * (1 if sd == 'L' else -1)
+                eb['hand.' + sd].align_roll(back)
                 for f, base, dr, l1, l2, r in sdfbody.finger_specs(J['wrist.' + sd], J['knuck.' + sd], sd):
                     b0 = Vector(tuple(base)) * s.k; dv = Vector(tuple(dr))
                     b1 = eb.new(f'{f}1.{sd}'); b1.head = b0; b1.tail = b0 + dv * l1 * s.k; b1.parent = eb['hand.' + sd]
                     b2 = eb.new(f'{f}2.{sd}'); b2.head = b1.tail; b2.tail = b1.tail + dv * l2 * s.k; b2.parent = b1
+                    for b in (b1, b2): b.align_roll(back)
         for sd in (() if s.toon else ('L', 'R')):   # fingers: 2 bones each from the knuckle line
             sx = 1 if sd == 'L' else -1; wr = s._p('wrist.' + sd); kn = s._p('knuck.' + sd)
             for f, (spread, dy, dz, ln) in FINGERS.items():
@@ -620,7 +625,12 @@ class Human:
         prev = max((kp.co[0] for fc in fcs for kp in fc.keyframe_points if kp.co[0] < frame - 0.5), default=None)
         if prev is None or frame - ramp <= prev + 0.5: return
         for fc in fcs: fc.keyframe_points.insert(frame - ramp, fc.evaluate(frame - ramp), options={'FAST'})
-    def hand(s, side, frame, world_pos, influence=1.0, pole=None, ramp=8):
+    def hand(s, side, frame, world_pos, influence=1.0, pole=None, ramp=8, wrist=None):
+        """IK reach. v9: the wrist lifts (extension, +X on the hand bone) while reaching, so a hand held out in front never
+        flops down limply; wrist=radians overrides (0 = straight)."""
+        if s.toon:
+            wx = (0.38 * influence) if wrist is None else wrist
+            s.pose(frame, {'hand.' + side: (wx, 0, 0)}, ramp=ramp)
         t, p, c = s.ik[side]
         s._held(t, 'location', frame, ramp); s._held(s.arm, 'pose.bones["forearm.%s"].constraints["IK"].influence' % side, frame, ramp)
         t.location = Vector(world_pos); t.keyframe_insert('location', frame=frame); c.influence = influence; c.keyframe_insert('influence', frame=frame)

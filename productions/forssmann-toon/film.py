@@ -260,7 +260,7 @@ def set_or():
     cath = tube(C, [tuple(el), tuple(el + Vector((0.03, -0.06, -0.01))), tuple(el + Vector((0.12, -0.12, -0.02))), tuple(TR + Vector((-0.1, -0.12, 0.898)))], 0.0042, ck.m_rubber_catheter(), 'cath_arm')
     tape = box(C, tuple(el + Vector((0.0, 0.0, 0.005))), (0.05, 0.03, 0.004), ck.m_fabric('#eeeae0', 0.9), 0.002, name='tape')
     for o in (cath, tape): key_vis(o, 0, False); key_vis(o, F(40.0), True)
-    fo.hand('R', F(40.0), tuple(el + Vector((0.11, -0.12, 0.0))), 1.0); fo.fingers(F(40.0), 'R', 'pinch')
+    fo.hand('R', F(40.0), tuple(el + Vector((0.11, -0.12, 0.0))), 1.0); fo.fingers(F(40.0), 'R', 'grip')
     t_where = wt('where', 41.5) or 42.29
     fo.look(F(40.0), 0.0, 0.5); fo.look(F(t_where - 0.2), 0.0, 0.5); fo.look(F(t_where + 0.5), -0.15, 0.15, eyes_pitch=0.25); fo.emote(F(40.3), 'worried')
     # ---- lighting per shot (the surgical lamp is the motivated key)
@@ -368,7 +368,7 @@ def set_office():
     ink = lathe(C, [(0.0, 0.0), (0.03, 0.0), (0.032, 0.04), (0.012, 0.05), (0.0, 0.05)], ck.m_glass('#1a1a2a', 0.05), (0.55, 0.8, 0.77), name='inkwell')
     chief = human.Human(C, 'chief', 'doctor', height=1.75, skin='#c48466', hair='#a6a29a', hair_style='side_part', glasses=True, moustache=True, age=62, loc=(0.0, 1.55, 0.0), rot=0.0)
     chief.sit(1); chief.place(1, (0.0, 1.62, -0.44), 0.0)
-    chief.hand('R', 1, (0.15, 0.95, 0.85), 1.0); chief.hand('L', 1, (-0.25, 0.95, 0.83), 1.0); chief.emote(1, 'neutral'); chief.blinks(10, 16)
+    chief.hand('R', 1, (0.15, 0.95, 0.85), 1.0); chief.hand('L', 1, (-0.25, 0.95, 0.83), 1.0, wrist=-0.3); chief.emote(1, 'neutral'); chief.blinks(10, 16)
     fo = forssmann((0.9, -2.9, 0), 0.0)
     fo.walk(10.3, 11.6, (1.05, -2.9), (0.55, -1.1)); fo.place(F(11.6) + 9, (0.55, -1.1, 0), face((0.55, -1.1), (0.0, 1.0)))
     fo.emote(F(12.0), 'earnest'); fo.talk(WORDS, 12.0, 14.2, 0.45); fo.blinks(10.5, 15.8)
