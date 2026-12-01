@@ -368,7 +368,7 @@ def set_office():
     ink = lathe(C, [(0.0, 0.0), (0.03, 0.0), (0.032, 0.04), (0.012, 0.05), (0.0, 0.05)], ck.m_glass('#1a1a2a', 0.05), (0.55, 0.8, 0.77), name='inkwell')
     chief = human.Human(C, 'chief', 'doctor', height=1.75, skin='#c48466', hair='#a6a29a', hair_style='side_part', glasses=True, moustache=True, age=62, loc=(0.0, 1.55, 0.0), rot=0.0)
     chief.sit(1); chief.place(1, (0.0, 1.62, -0.44), 0.0)
-    chief.hand('R', 1, (0.15, 0.95, 0.85), 1.0); chief.hand('L', 1, (-0.25, 0.95, 0.83), 1.0, wrist=-0.3); chief.emote(1, 'neutral'); chief.blinks(10, 16)
+    chief.hand('R', 1, (0.15, 0.95, 0.85), 0.0); chief.hand('L', 1, (-0.25, 0.95, 0.83), 0.0)   # v9: hands rest in his lap (hovering hands read as limp); chief.emote(1, 'neutral'); chief.blinks(10, 16)
     fo = forssmann((0.9, -2.9, 0), 0.0)
     fo.walk(10.3, 11.6, (1.05, -2.9), (0.55, -1.1)); fo.place(F(11.6) + 9, (0.55, -1.1, 0), face((0.55, -1.1), (0.0, 1.0)))
     fo.emote(F(12.0), 'earnest'); fo.talk(WORDS, 12.0, 14.2, 0.45); fo.blinks(10.5, 15.8)
@@ -381,7 +381,7 @@ def set_office():
     chief.emote(F(14.4), 'stern'); chief.look(F(14.3), 0.0, -0.05); chief.look(F(t_no - 0.15), 0.12, -0.02); chief.look(F(t_no + 0.15), -0.12, -0.02); chief.look(F(t_no + 0.45), 0.0, -0.02)
     key(flap, 'rotation_euler', F(14.5), Vector((0, math.radians(-55), 0))); key(flap, 'rotation_euler', F(t_no), Vector((0, 0, 0)))
     flap.location = (0.25 - 0.15, 0.9, 0.8)
-    chief.hand('R', F(14.5), (0.18, 0.95, 0.98), 1.0); chief.hand('R', F(t_no), (0.2, 0.92, 0.82), 1.0)
+    pass
     chief.talk(WORDS, 15.0, 15.5, 0.35)
     # lights: lamp key (practical), cool window rim, doorway backlight for the entrance
     k3c = spot(C, (-0.4, 0.4, 0.55), (0.0, 1.55, 1.35), '#ffcf90', 0, 50, 0.6, 0.1, 'underlight')
@@ -425,6 +425,7 @@ def set_corridor():
         sc.frame_set(F(t)); bpy.context.view_layer.update(); ch = fo.bone_world('chest')
         fo.hand('L', F(t), tuple(ch + Vector((0.08, -0.17, -0.12))), 1.0); fo.hand('R', F(t), tuple(ch + Vector((0.12, -0.2, -0.2))), 1.0)
     fo.emote(F(43.8), 'worried')
+    for sd in ('L', 'R'): fo.hand(sd, F(47.65), (0, 0, 0), 0.0, ramp=1)   # v9: release the 7B holds (they left his arms reaching out in 11A)
     # 11A: memory walk toward the glowing door
     snap(fo.arm, 'location', 66.7, Vector((7.8, -0.15, 0)))
     fo.walk(66.7, 69.95, (7.8, -0.15), (10.9, -0.05), stride=0.62, arm=0.25, settle=False)
